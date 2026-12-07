@@ -1,0 +1,69 @@
+---
+vllm_serving_active_profile: "{{ llm_gpu_active_profiles_by_engine.vllm }}"
+vllm_serving_profiles_core:
+  flash-next-64k-8-fp8-mtp:
+    <<: &flash_next_mtp_defaults
+      # DOES NOT FIT the 96 GB host; the artifact SSOT is disabled until a
+      # larger GPU and guest RAM budget are declared.
+      enabled: false
+      engine: vllm
+      linear_backend: b12x
+      moe_backend: auto
+      enable_auto_tool_choice: true
+      tool_call_parser: qwen3_coder
+      reasoning_parser: qwen3
+      quantization: modelopt
+      kv_cache_dtype: fp8
+      engram_config:
+        cpu_offload: true
+      enable_flashinfer_autotune: false
+      port: '{{ nvidia_gpu_guest_api_port }}'
+    speculative_config:
+      method: mtp
+      num_speculative_tokens: 3
+    max_model_len: 65536
+    max_num_seqs: 8
+    gpu_memory_utilization: 0.97
+    memory_screen_reserve_gib: 10
+  flash-next-64k-8-fp8-mtp0:
+    <<: *flash_next_mtp_defaults
+    max_model_len: 65536
+    max_num_seqs: 8
+    gpu_memory_utilization: 0.97
+    memory_screen_reserve_gib: 10
+  flash-next-64k-8-fp8-mtp2:
+    <<: *flash_next_mtp_defaults
+    max_model_len: 65536
+    max_num_seqs: 8
+    gpu_memory_utilization: 0.97
+    memory_screen_reserve_gib: 10
+    speculative_config:
+      method: mtp
+      num_speculative_tokens: 2
+  flash-next-64k-8-fp8-mtp4:
+    <<: *flash_next_mtp_defaults
+    max_model_len: 65536
+    max_num_seqs: 8
+    speculative_config:
+      method: mtp
+      num_speculative_tokens: 4
+    gpu_memory_utilization: 0.97
+    memory_screen_reserve_gib: 10
+  flash-next-262k-1-fp8:
+    <<: *flash_next_mtp_defaults
+    max_model_len: 200000
+    max_num_seqs: 1
+    gpu_memory_utilization: 0.99
+    memory_screen_reserve_gib: 4
+    kv_offloading_size: 8
+    kv_offloading_backend: native
+  flash-next-262k-2-fp8:
+    <<: *flash_next_mtp_defaults
+    max_model_len: 200000
+    max_num_seqs: 2
+    gpu_memory_utilization: 0.99
+    memory_screen_reserve_gib: 4
+    kv_offloading_size: 14
+    kv_offloading_backend: native
+vllm_serving_profiles: "{{ vllm_serving_profiles_core | combine(vllm_serving_profiles_specialized) }}"
+vllm_serving_engine: vllm

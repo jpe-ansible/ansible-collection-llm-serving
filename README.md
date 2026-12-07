@@ -1,0 +1,42 @@
+# ansible-collection-llm-serving
+
+Ansible collection for GPU and CPU model serving. Galaxy name: `jpe_ansible.llm_serving`.
+
+## Roles
+
+| Role | Purpose |
+| --- | --- |
+| `jpe_ansible.llm_serving.llm_gpu_serving` | llm gpu serving |
+| `jpe_ansible.llm_serving.nvidia_gpu_guest` | nvidia gpu guest |
+| `jpe_ansible.llm_serving.nvidia_container_toolkit` | nvidia container toolkit |
+| `jpe_ansible.llm_serving.vllm_serving` | vllm serving |
+| `jpe_ansible.llm_serving.sglang_serving` | sglang serving |
+| `jpe_ansible.llm_serving.strata_serving` | strata serving |
+| `jpe_ansible.llm_serving.llamacpp_serving` | llamacpp serving |
+| `jpe_ansible.llm_serving.llamacpp_release` | llamacpp release |
+| `jpe_ansible.llm_serving.llama_cpp` | llama cpp |
+| `jpe_ansible.llm_serving.llm_model_trial` | llm model trial |
+| `jpe_ansible.llm_serving.llm_serving_declared_metrics` | llm serving declared metrics |
+| `jpe_ansible.llm_serving.laya_systemone` | Run the Laya English System One classifier on a GPU guest |
+| `jpe_ansible.llm_serving.ollama` | ollama |
+
+## Install
+
+```yaml
+collections:
+  - name: https://github.com/jpe-ansible/ansible-collection-llm-serving.git
+    type: git
+    version: v0
+```
+
+## Use
+
+```yaml
+- hosts: all
+  roles:
+    - role: jpe_ansible.llm_serving.llm_gpu_serving
+```
+
+## Licence
+
+Apache-2.0. See [LICENSE](LICENSE).

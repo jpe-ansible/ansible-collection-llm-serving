@@ -1,0 +1,6 @@
+---
+# Explicit nonempty input takes precedence over the installed collection policy.
+# Without either source, an empty policy admits no models.
+llm_model_trial_policy: {}
+# Collection-layout root containing roles/llm_model_catalog/files/dossiers/.
+llm_model_trial_policy_root: ""

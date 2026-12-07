@@ -1,0 +1,259 @@
+---
+# The artifact registry owns model bytes and quantization. Profiles carry
+# runtime serving settings and join to the registry by profile name.
+# Optional per llama_cpp profile: kv_cache_dtype (--cache-type-k/-v), reasoning_format
+# (--reasoning-format), moe_cpu_offload/moe_cpu_layers (--n-cpu-moe or --cpu-moe),
+# llamacpp_cache_ram_mib (--cache-ram), and extra_args (appended verbatim).
+llm_active_profile: small # noqa var-naming[no-role-prefix]
+llm_profiles: # noqa var-naming[no-role-prefix]
+  small:
+    enabled: true
+    engine: llama_cpp
+    max_model_len: 8192
+    max_num_seqs: 4
+    flash_attention: true
+    gpu_layers: 99
+    port: "{{ llm_gpu_serving_api_port }}"
+  speech:
+    enabled: true
+    co_resident_only: true
+    engine: audio_cpp
+    max_model_len: 131072
+    max_num_seqs: 1
+    port: "{{ llm_gpu_serving_co_resident_api_port }}"
+  small-c4-64k:
+    enabled: true
+    co_resident_only: true
+    engine: llama_cpp
+    max_model_len: 65536
+    max_num_seqs: 4
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    gpu_memory_reserve_gib: 20
+    port: "{{ llm_gpu_serving_co_resident_api_port }}"
+  small-k2-horizon:
+    enabled: true
+    co_resident_only: true
+    engine: llama_cpp
+    max_model_len: 65536
+    max_num_seqs: 4
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    gpu_memory_reserve_gib: 20
+    # load-registry.yml replaces this fallback with the selected registry
+    # api_port_key from tofu_data.constants.service_ports.
+    port: "{{ llm_gpu_serving_co_resident_api_port }}"
+    extra_args:
+      - --temp
+      - "1.0"
+      - --top-p
+      - "0.95"
+      - --reasoning-effort
+      - high
+  small-lfm25-2b6:
+    enabled: true
+    co_resident_only: true
+    engine: llama_cpp
+    max_model_len: 65536
+    max_num_seqs: 4
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    gpu_memory_reserve_gib: 20
+    port: "{{ llm_gpu_serving_co_resident_api_port }}"
+  small-granite42-3b:
+    enabled: true
+    co_resident_only: true
+    engine: llama_cpp
+    max_model_len: 65536
+    max_num_seqs: 4
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    gpu_memory_reserve_gib: 20
+    port: "{{ llm_gpu_serving_co_resident_api_port }}"
+  small-lfm25-24b-a2b:
+    enabled: true
+    co_resident_only: true
+    engine: llama_cpp
+    max_model_len: 65536
+    max_num_seqs: 4
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    gpu_memory_reserve_gib: 20
+    port: "{{ llm_gpu_serving_co_resident_api_port }}"
+  # llama_cpp profiles: max_model_len is the per-agent context; the unit sizes
+  # llama-server's shared context as max_model_len x max_num_seqs with
+  # max_num_seqs parallel slots. The model file comes from the artifact
+  # registry (gguf_file), never from here. Tool-call parsing is template-driven
+  # (--jinja), so these profiles carry no parser fields.
+  medium-b:
+    enabled: false
+    engine: llama_cpp
+    # Eight concurrent agents; the same 262,144-token shared
+    # context as four 65,536-token slots.
+    max_model_len: 32768
+    max_num_seqs: 8
+    flash_attention: true
+    gpu_layers: 99
+    port: "{{ llm_gpu_serving_api_port }}"
+  qwen4-35b-a3b-ud-q6-k-xl:
+    primary: true
+    enabled: true
+    engine: llama_cpp
+    # Follow the shared catalog's per-slot cap across 16 slots.
+    max_model_len: 1048576
+    max_num_seqs: 16
+    # Unified KV pool measured on the 96 GB card: each pool token costs about
+    # 44,200 GPU bytes across the main and MTP draft contexts (q8_0 KV, the
+    # sparse-attention indexer cache and the prompt compute buffers), so
+    # 1,523,712 tokens leave about 2 GiB of the card free.
+    kv_total_tokens: 1523712
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    llamacpp_cache_ram_mib: 8192
+    extra_args:
+      - --load-mode
+      - none
+      - -ot
+      - per_layer_token_embd=CPU
+      - --kv-unified
+      - --ctx-checkpoints
+      - "32"
+      - --spec-type
+      - draft-mtp
+      - --spec-draft-n-max
+      - "2"
+      - -ctkd
+      - q8_0
+      - -ctvd
+      - q8_0
+    floor:
+      concurrency: 1
+      input_len: 4096
+      output_len: 128
+      min_tok_s_per_agent: 150
+      max_ttft_p90_ms: 2500
+      evidence: >-
+        2026-12-04 llama-bench b12969, RTX PRO 6000, UD-Q6_K_XL, -ngl 99 -fa 1 -lm none,
+        2 passes x 3 repeats: pp4096 2070-2366 t/s, tg128 173-176 t/s
+        (dryvist/ansible-proxmox-ai#3146); TTFT bound derived from pp4096;
+        replaced by suite results
+    port: "{{ llm_gpu_serving_api_port }}"
+  # 65,536 prompt tokens plus a 1,024-token output fit in 66,560 tokens.
+  # N comes from the pinned GGUF tensor index; the paired weight-byte estimate
+  # is admitted by nvidia_gpu_guest/tasks/assert-profile-fit.yml.
+  moe1-qwen36-n14-s1:
+    enabled: true
+    engine: llama_cpp
+    max_model_len: 66560
+    max_num_seqs: 1
+    flash_attention: true
+    gpu_layers: auto
+    kv_cache_dtype: q8_0
+    moe_cpu_offload: ncmoe
+    moe_cpu_layers: 14
+    moe_gpu_resident_size_bytes: 15322979296
+    llamacpp_cache_ram_mib: 1024
+    extra_args: ["--load-mode", "mmap", "--lazy-mode", "on"]
+    port: "{{ llm_gpu_serving_api_port }}"
+  moe1-qwen36-n16-s2:
+    enabled: true
+    engine: llama_cpp
+    max_model_len: 66560
+    max_num_seqs: 2
+    flash_attention: true
+    gpu_layers: auto
+    kv_cache_dtype: q8_0
+    moe_cpu_offload: ncmoe
+    moe_cpu_layers: 16
+    moe_gpu_resident_size_bytes: 14349900768
+    llamacpp_cache_ram_mib: 1024
+    extra_args: ["--load-mode", "mmap", "--lazy-mode", "on"]
+    port: "{{ llm_gpu_serving_api_port }}"
+  moe1-bolt-n38-s1:
+    enabled: true
+    engine: llama_cpp
+    max_model_len: 66560
+    max_num_seqs: 1
+    flash_attention: true
+    gpu_layers: auto
+    kv_cache_dtype: q8_0
+    moe_cpu_offload: ncmoe
+    moe_cpu_layers: 38
+    moe_gpu_resident_size_bytes: 15776808960
+    llamacpp_cache_ram_mib: 1024
+    extra_args: ["--load-mode", "mmap", "--lazy-mode", "on"]
+    port: "{{ llm_gpu_serving_api_port }}"
+  moe1-bolt-n40-s2:
+    enabled: true
+    engine: llama_cpp
+    max_model_len: 66560
+    max_num_seqs: 2
+    flash_attention: true
+    gpu_layers: auto
+    kv_cache_dtype: q8_0
+    moe_cpu_offload: ncmoe
+    moe_cpu_layers: 40
+    moe_gpu_resident_size_bytes: 15378874368
+    llamacpp_cache_ram_mib: 1024
+    extra_args: ["--load-mode", "mmap", "--lazy-mode", "on"]
+    port: "{{ llm_gpu_serving_api_port }}"
+  max:
+    enabled: false
+    engine: llama_cpp
+    max_model_len: 131072
+    max_num_seqs: 1
+    flash_attention: true
+    gpu_layers: 99
+    # Memory-mapped weights with the lookup shard loaded lazily, as in the
+    # campaign's large-model cells.
+    extra_args: ["-lm", "mmap", "-lzm", "on"]
+    port: "{{ llm_gpu_serving_api_port }}"
+  flash-next-small-128k-8:
+    enabled: false
+    engine: llama_cpp
+    max_model_len: 131072
+    max_num_seqs: 8
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    port: "{{ llm_gpu_serving_api_port }}"
+  nemotron-bolt-64k-16:
+    enabled: true
+    engine: llama_cpp
+    max_model_len: 65536
+    max_num_seqs: 16
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    port: "{{ llm_gpu_serving_api_port }}"
+  nemotron-bolt-256k-24:
+    enabled: true
+    engine: llama_cpp
+    max_model_len: 200000
+    max_num_seqs: 24
+    flash_attention: true
+    gpu_layers: 99
+    kv_cache_dtype: q8_0
+    port: "{{ llm_gpu_serving_api_port }}"
+  glm-flash:
+    enabled: true
+    engine: llama_cpp
+    max_model_len: 8192
+    max_num_seqs: 1
+    flash_attention: true
+    gpu_layers: 99
+    port: "{{ llm_gpu_serving_api_port }}"
+
+# Inventory may change a host's runtime serving limits while preserving the
+# shared profile definitions and names.
+llm_gpu_serving_profile_overrides: {}
+llm_gpu_serving_profile_artifact_overrides: {}
+
+# Keep the role's runtime map prefixed while preserving the legacy input name.
+llm_gpu_serving_profiles: "{{ llm_profiles }}"
