@@ -1,0 +1,5 @@
+---
+- name: Install the shared CUDA toolkit for runtime kernel compilation
+  ansible.builtin.include_role:
+    name: jpe_ansible.llm_serving.nvidia_gpu_guest
+    tasks_from: install-cuda-toolkit.yml
