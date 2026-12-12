@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.0...v0.1.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ci:** fail the merge gate when any CI job fails ([#5](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/5)) ([87659d8](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/87659d844dcf61f02b5d90e597f626b28a421164))
+* **release:** publish releases instead of leaving them as drafts ([#7](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/7)) ([9d1b0c2](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/9d1b0c26fcca0b505b976c006cbd5924762ac585))
+
 ## 0.1.0 (2026-12-07)
 
 
