@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.1...v0.1.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ci:** run the merge gate even when the run is cancelled ([#11](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/11)) ([235bde2](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/235bde2c4671e4a3473935146fb221941179f2f9))
+
 ## [0.1.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.0...v0.1.1) (2026-12-12)
 
 
