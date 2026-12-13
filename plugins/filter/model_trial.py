@@ -11,6 +11,10 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from ansible_collections.jpe_ansible.llm_serving.plugins.module_utils.model_trial import (
+    metadata_paths,
+    sized_files,
+)
 
 DOCUMENTATION = r"""
 name: llm_model_trial_select
@@ -20,12 +24,9 @@ short_description: Select eligible model weights and settings from recorded Hub 
 description:
   - C(llm_model_trial_select) validates recorded Hub metadata, shared policy, model files,
     context limits, and engine rules, then returns the selected trial settings.
-  - C(llm_model_trial_metadata_paths) returns sorted metadata paths from a Hub file tree.
 options:
   _input:
-    description:
-      - For C(llm_model_trial_select), the Hub model information object.
-      - For C(llm_model_trial_metadata_paths), the Hub file tree.
+    description: For C(llm_model_trial_select), the Hub model information object.
     type: raw
     required: true
   tree:
@@ -76,10 +77,6 @@ EXAMPLES = r"""
         hub_file_tree, model_config, generation_config, hf_quant,
         weight_index, model_card, trial_rules
       ) }}
-
-- name: Get model metadata files from a Hub tree
-  ansible.builtin.set_fact:
-    llm_model_trial_metadata: "{{ hub_file_tree | llm_model_trial_metadata_paths }}"
 """
 
 RETURN = r"""
@@ -87,7 +84,6 @@ _value:
   description:
     - For C(llm_model_trial_select), a dictionary containing the immutable revision,
       policy provenance, selected format and weights, engine, context, slots, and files.
-    - For C(llm_model_trial_metadata_paths), the sorted metadata file paths.
   type: raw
 """
 
@@ -115,38 +111,6 @@ _CONTEXT_KEYS = (
     "max_context_length",
     "context_length",
 )
-
-
-def _path(file: dict[str, Any]) -> str:
-    return str(file.get("path", file.get("rfilename", "")))
-
-
-def _sized_files(tree: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    result: dict[str, dict[str, Any]] = {}
-    for item in tree:
-        name = _path(item)
-        size = item.get("size")
-        if not name or not isinstance(size, int) or size < 0:
-            raise ValueError("Hub file metadata must include each path and a non-negative size")
-        if name in result:
-            raise ValueError(f"Hub file tree contains duplicate path {name!r}")
-        result[name] = {"path": name, "size": size}
-        commit = item.get("last_commit")
-        if isinstance(commit, dict) and commit.get("date"):
-            result[name]["last_commit_date"] = commit["date"]
-    if not result:
-        raise ValueError("Hub returned an empty model file tree")
-    return result
-
-
-def _metadata_paths(files: dict[str, dict[str, Any]]) -> list[str]:
-    return sorted(
-        name
-        for name, file in files.items()
-        if file["size"] <= 64 * 1024 * 1024
-        and not name.lower().endswith((".gguf", ".safetensors", ".bin", ".pt", ".pth"))
-        and not name.startswith(".gitattributes")
-    )
 
 
 def _context_values(config: dict[str, Any], info: dict[str, Any]) -> list[int]:
@@ -318,7 +282,7 @@ def select_model_trial(
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("Hub did not resolve the requested revision to an immutable 40-character SHA")
 
-    files = _sized_files(tree)
+    files = sized_files(tree)
     present = set(files)
     if "README.md" not in present:
         raise ValueError("Hub tree must contain the model card")
@@ -392,7 +356,7 @@ def select_model_trial(
     if slots < 1 or slots > int(rule["maximum_slots"]):
         raise ValueError(f"Requested slots {slots} exceed the validated maximum {rule['maximum_slots']}")
 
-    metadata = _metadata_paths(files)
+    metadata = metadata_paths(files)
     selected_names = sorted(set(weight_files + metadata))
     selected_files = [files[name] for name in selected_names]
     return {
@@ -425,5 +389,4 @@ class FilterModule:
     def filters(self) -> dict[str, Any]:
         return {
             "llm_model_trial_select": select_model_trial,
-            "llm_model_trial_metadata_paths": lambda tree: _metadata_paths(_sized_files(tree)),
         }
