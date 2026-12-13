@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Set every NVIDIA GPU fan to 100 percent with NVML."""
 
 import sys

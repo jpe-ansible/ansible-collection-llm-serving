@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Score held-out CSV rows through Laya without writing row-level results."""
 
 from __future__ import annotations

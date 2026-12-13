@@ -1,5 +1,9 @@
 # ansible-collection-llm-serving
 
+[![CI][ci-badge]][ci-workflow]
+[![Release][release-badge]][release-page]
+[![License](https://img.shields.io/github/license/jpe-ansible/ansible-collection-llm-serving)](LICENSE)
+
 Ansible collection for GPU and CPU model serving. Galaxy name: `jpe_ansible.llm_serving`.
 
 ## Roles
@@ -40,3 +44,8 @@ collections:
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+[ci-badge]: https://github.com/jpe-ansible/ansible-collection-llm-serving/actions/workflows/ci-gate.yml/badge.svg?branch=main
+[ci-workflow]: https://github.com/jpe-ansible/ansible-collection-llm-serving/actions/workflows/ci-gate.yml?query=branch%3Amain
+[release-badge]: https://img.shields.io/github/v/release/jpe-ansible/ansible-collection-llm-serving?sort=semver
+[release-page]: https://github.com/jpe-ansible/ansible-collection-llm-serving/releases

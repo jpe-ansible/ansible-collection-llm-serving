@@ -77,6 +77,7 @@
 # the store is not complete; any other exit code is a crash and stays fatal.
 - name: Check the pinned artifact store offline before any Hub request
   ansible.builtin.script:
+    executable: python3
     cmd: >-
       {{ role_path }}/files/verify-local-model-store.py
       --root {{ nvidia_gpu_guest_cache_sync_download_directory | quote }}
@@ -291,6 +292,7 @@
 
 - name: Verify local files against pinned download sidecars
   ansible.builtin.script:
+    executable: python3
     cmd: >-
       {{ role_path }}/files/verify-local-model-store.py
       --root {{ nvidia_gpu_guest_cache_sync_local_directory | quote }}
