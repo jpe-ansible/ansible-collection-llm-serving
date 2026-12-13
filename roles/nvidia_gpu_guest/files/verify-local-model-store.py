@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify pinned Hugging Face local-dir downloads without Hub requests."""
 
 from __future__ import annotations

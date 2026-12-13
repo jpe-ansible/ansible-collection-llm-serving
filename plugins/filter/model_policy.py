@@ -9,6 +9,52 @@ from typing import Any
 
 import yaml
 
+DOCUMENTATION = r"""
+name: llm_model_policy_allowed
+author: jpe-ansible
+version_added: "0.1.0"
+short_description: Evaluate the shared dated model admission policy
+description:
+  - C(llm_model_policy_allowed) returns whether a model is admitted by the shared policy.
+  - C(llm_model_policy_reason) returns an empty string for an admitted model, or its rejection
+    reason.
+  - C(llm_model_trial_base_models) validates and returns the Hub base model repository IDs.
+options:
+  _input:
+    description:
+      - Model metadata for the policy filters.
+      - Hub model information for C(llm_model_trial_base_models).
+    type: raw
+    required: true
+  policy:
+    description: Shared dated model admission policy used by the policy filters.
+    type: dict
+    required: true
+  self_hosted_tiers:
+    description: Optional list of model tiers for which to evaluate policy.
+    type: list
+"""
+
+EXAMPLES = r"""
+- name: Check a self-hosted model against the shared admission policy
+  ansible.builtin.set_fact:
+    model_allowed: "{{ model_record | llm_model_policy_allowed(model_policy) }}"
+    model_rejection_reason: "{{ model_record | llm_model_policy_reason(model_policy) }}"
+
+- name: Read validated upstream repositories from Hub model information
+  ansible.builtin.set_fact:
+    model_base_repositories: "{{ hub_model_info | llm_model_trial_base_models }}"
+"""
+
+RETURN = r"""
+_value:
+  description:
+    - C(llm_model_policy_allowed) returns a boolean.
+    - C(llm_model_policy_reason) returns a string.
+    - C(llm_model_trial_base_models) returns a list of repository IDs.
+  type: raw
+"""
+
 
 def _validate_dossier(value: Any, root: str, *, require_complete: bool = True) -> None:
     prefix = Path("ansible/roles/llm_model_catalog/files/dossiers")

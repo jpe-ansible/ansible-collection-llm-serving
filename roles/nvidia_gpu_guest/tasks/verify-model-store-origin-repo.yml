@@ -32,6 +32,7 @@
 
 - name: Verify pinned model-store files against download sidecars
   ansible.builtin.script:
+    executable: python3
     cmd: >-
       {{ role_path }}/files/verify-local-model-store.py
       --root {{ (nvidia_gpu_guest_model_origin_mount_path ~ '/' ~ nvidia_gpu_guest_model_store_verify_repo) | quote }}

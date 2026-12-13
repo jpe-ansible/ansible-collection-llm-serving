@@ -12,11 +12,91 @@ from typing import Any
 
 import yaml
 
+DOCUMENTATION = r"""
+name: llm_model_trial_select
+author: jpe-ansible
+version_added: "0.1.0"
+short_description: Select eligible model weights and settings from recorded Hub facts
+description:
+  - C(llm_model_trial_select) validates recorded Hub metadata, shared policy, model files,
+    context limits, and engine rules, then returns the selected trial settings.
+  - C(llm_model_trial_metadata_paths) returns sorted metadata paths from a Hub file tree.
+options:
+  _input:
+    description:
+      - For C(llm_model_trial_select), the Hub model information object.
+      - For C(llm_model_trial_metadata_paths), the Hub file tree.
+    type: raw
+    required: true
+  tree:
+    description: Hub file tree for C(llm_model_trial_select).
+    type: list
+    required: true
+  config:
+    description: Parsed model configuration object.
+    type: dict
+    required: true
+  generation_config:
+    description: Parsed generation configuration object.
+    type: dict
+    required: true
+  hf_quant:
+    description: Parsed Hugging Face quantization metadata.
+    type: dict
+    required: true
+  weight_index:
+    description: Parsed safetensors weight index.
+    type: dict
+    required: true
+  card:
+    description: Model card text containing its maximum context length.
+    type: str
+    required: true
+  rules:
+    description: Shared policy and engine selection rules.
+    type: dict
+    required: true
+  requested_engine:
+    description: Requested engine, or C(auto) to use the matching rule.
+    type: str
+    default: auto
+  requested_context:
+    description: Optional context length, bounded by the validated model and engine maxima.
+    type: raw
+  requested_slots:
+    description: Optional slot count, bounded by the selected engine rule.
+    type: raw
+"""
+
+EXAMPLES = r"""
+- name: Select a trial candidate using previously collected Hub data
+  ansible.builtin.set_fact:
+    llm_model_trial_candidate: >-
+      {{ hub_model_info | llm_model_trial_select(
+        hub_file_tree, model_config, generation_config, hf_quant,
+        weight_index, model_card, trial_rules
+      ) }}
+
+- name: Get model metadata files from a Hub tree
+  ansible.builtin.set_fact:
+    llm_model_trial_metadata: "{{ hub_file_tree | llm_model_trial_metadata_paths }}"
+"""
+
+RETURN = r"""
+_value:
+  description:
+    - For C(llm_model_trial_select), a dictionary containing the immutable revision,
+      policy provenance, selected format and weights, engine, context, slots, and files.
+    - For C(llm_model_trial_metadata_paths), the sorted metadata file paths.
+  type: raw
+"""
+
 
 _POLICY_SPEC = importlib.util.spec_from_file_location(
     "model_policy", Path(__file__).with_name("model_policy.py")
 )
-assert _POLICY_SPEC and _POLICY_SPEC.loader
+if _POLICY_SPEC is None or _POLICY_SPEC.loader is None:
+    raise AssertionError("Unable to load the model policy filter plugin")
 _POLICY = importlib.util.module_from_spec(_POLICY_SPEC)
 _POLICY_SPEC.loader.exec_module(_POLICY)
 
@@ -220,8 +300,10 @@ def select_model_trial(
     upstream_id, upstream_created = min(upstream_dates, key=lambda item: item[1])
     entry = _POLICY.model_policy_entry(artifact_id=info["id"], policy=policy)
     today = datetime.now(timezone.utc).date()
-    if any(not 0 <= (today - created).days <= policy["max_age_days"]
-           for _, created in upstream_dates):
+    if any(
+        not 0 <= (today - created).days <= policy["max_age_days"]
+        for _upstream_id, created in upstream_dates
+    ):
         raise ValueError("Hub upstream model is old or future-dated under the shared policy")
     if entry["upstream_id"] != upstream_id or _POLICY.policy_date(entry["upstream_created"]) != upstream_created:
         raise ValueError("Shared policy upstream does not match the Hub base_model chain")

@@ -7,6 +7,39 @@ from typing import Any
 _CONTAINER_IMAGE_RE = re.compile(r"[a-z0-9./-]+(:[A-Za-z0-9._-]+)?@sha256:[a-f0-9]{64}")
 _ENV_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
+DOCUMENTATION = r"""
+name: llm_model_trial_validate_container
+author: jpe-ansible
+version_added: "0.1.0"
+short_description: Validate model trial container settings and placement
+description:
+  - Validates the container image, environment, arguments, trial window, and target placement.
+  - Returns the container and separate-guest mode flags used by the trial playbook.
+  - The input dictionary contains the image, environment, arguments, window length, target and
+    baseline groups and hosts, and the environment redaction pattern.
+options:
+  _input:
+    description: Container and trial placement settings to validate.
+    type: dict
+    required: true
+"""
+
+EXAMPLES = r"""
+- name: Validate model trial container settings
+  ansible.builtin.set_fact:
+    trial_container_mode: "{{ trial_container_settings | llm_model_trial_validate_container }}"
+"""
+
+RETURN = r"""
+_value:
+  description: Container mode and separate guest flags.
+  returned: always
+  type: dict
+  sample:
+    container_mode: true
+    separate_guest: false
+"""
+
 
 def validate_container_settings(settings: dict[str, Any]) -> dict[str, Any]:
     """Validate container-mode inputs and placement; raise ValueError on any violation.
