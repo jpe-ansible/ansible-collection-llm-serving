@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.2...v0.1.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **jinja:** write the baseline profile backreference with one backslash ([#16](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/16)) ([d6c2042](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/d6c204215d1647086c4b2b84115e2893fcc77ef1))
+
 ## [0.1.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.1...v0.1.2) (2026-12-12)
 
 
