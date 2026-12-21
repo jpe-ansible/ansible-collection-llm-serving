@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.3...v0.1.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* **roles:** sync shared roles with the source ([#18](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/18)) ([6a39cb9](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/6a39cb9c49380f95caca6a3788f4adef92712c52))
+* **roles:** sync shared roles with the source ([#19](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/19)) ([6a39cb9](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/6a39cb9c49380f95caca6a3788f4adef92712c52))
+
 ## [0.1.3](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.2...v0.1.3) (2026-12-19)
 
 
