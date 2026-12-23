@@ -34,7 +34,7 @@ collections:
     version: v0
 ```
 
-## Use
+## Usage
 
 ```yaml
 - hosts: all
