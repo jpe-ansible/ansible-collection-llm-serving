@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.5...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* **vllm_container_serving:** add the container serving role ([#23](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/23)) ([b966ef1](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/b966ef1de7a61b3d5aaba8c14432754338f80c37))
+
 ## [0.1.5](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.4...v0.1.5) (2026-12-23)
 
 
