@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.2.0...v0.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **llm_gpu_serving:** read the model registry beside the playbooks ([#25](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/25)) ([7f5018d](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/7f5018d60bc0346bd5ecff4393a6f93facc105cc))
+
 ## [0.2.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.5...v0.2.0) (2026-12-23)
 
 
