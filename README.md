@@ -14,6 +14,7 @@ Ansible collection for GPU and CPU model serving. Galaxy name: `jpe_ansible.llm_
 | `jpe_ansible.llm_serving.nvidia_gpu_guest` | nvidia gpu guest |
 | `jpe_ansible.llm_serving.nvidia_container_toolkit` | nvidia container toolkit |
 | `jpe_ansible.llm_serving.vllm_serving` | vllm serving |
+| `jpe_ansible.llm_serving.vllm_container_serving` | Serve a model with the upstream vLLM container image as a Podman Quadlet unit |
 | `jpe_ansible.llm_serving.sglang_serving` | sglang serving |
 | `jpe_ansible.llm_serving.strata_serving` | strata serving |
 | `jpe_ansible.llm_serving.llamacpp_serving` | llamacpp serving |
@@ -33,7 +34,7 @@ collections:
     version: v0
 ```
 
-## Use
+## Usage
 
 ```yaml
 - hosts: all
