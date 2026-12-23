@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.4...v0.1.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **roles:** level the serving roles with their source ([#21](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/21)) ([a8363d9](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/a8363d9067a1d4cf9eca7ead04b8dacda9763bc5))
+
 ## [0.1.4](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.1.3...v0.1.4) (2026-12-21)
 
 
