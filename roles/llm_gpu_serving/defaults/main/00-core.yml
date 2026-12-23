@@ -105,7 +105,7 @@ llm_gpu_serving_llamacpp_asset_marker: "{{ llm_gpu_serving_llamacpp_install_dir 
 # userspace tasks install, and portable CPU kernels that run on any x86-64 host.
 # v0.9.3 is the newest portable build that loads on Debian 13: later builds need GLIBC_2.43.
 # renovate: datasource=github-releases depName=0xShug0/audio.cpp
-llm_gpu_serving_audio_cpp_release_version: "0.9.8"
+llm_gpu_serving_audio_cpp_release_version: "0.9.3"
 llm_gpu_serving_audio_cpp_release_tag: "v{{ llm_gpu_serving_audio_cpp_release_version }}"
 llm_gpu_serving_audio_cpp_release_download_url: >-
   https://github.com/0xShug0/audio.cpp/releases/download/{{ llm_gpu_serving_audio_cpp_release_tag }}
