@@ -2,5 +2,39 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>JacobPEvans/.github"
+  ],
+  "packageRules": [
+    {
+      "description": "Track llama.cpp stable semantic-version releases and map the release to its binary build ID in role defaults.",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "ggml-org/llama.cpp"
+      ],
+      "versioning": "semver",
+      "extractVersion": "^v(?<version>.+)$",
+      "ignoreUnstable": true
+    },
+    {
+      "description": "audio.cpp portable Linux builds after v0.9.3 link GLIBC_2.43, newer than the Debian 13 serving guests provide. Raise this when the guests reach glibc 2.43 or upstream builds against an older glibc.",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "0xShug0/audio.cpp"
+      ],
+      "allowedVersions": "<0.9.4"
+    },
+    {
+      "description": "The Debian package file and checksum beside this version are set by hand, so a person reviews each update.",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "NVIDIA/dcgm-exporter"
+      ],
+      "automerge": false
+    }
   ]
 }
