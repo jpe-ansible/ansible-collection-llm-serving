@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.2.2...v0.3.0) (2026-12-24)
+
+
+### Features
+
+* describe the arguments of llamacpp_serving and nvidia_container_toolkit ([#31](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/31)) ([d2af79e](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/d2af79eb8dd07e91332f5b6e50403c7a3c528ed2))
+
 ## [0.2.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.2.1...v0.2.2) (2026-12-24)
 
 
