@@ -1,4 +1,11 @@
 ---
+- name: Assert the package repository is known
+  ansible.builtin.assert:
+    that: nvidia_container_toolkit_repo_uri | trim | length > 0
+    fail_msg: >-
+      nvidia_container_toolkit_repo_uri is empty: the host reports no Debian
+      release. Gather facts first or set the address explicitly.
+
 # Reaches the NVIDIA apt repository through the declared artifact cache proxy.
 - name: Load shared APT proxy settings and require the proxy
   ansible.builtin.include_tasks: "{{ role_path | dirname }}/llamacpp_release/tasks/prepare.yml"
