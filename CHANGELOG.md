@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.3.0...v0.4.0) (2026-12-24)
+
+
+### Features
+
+* describe the arguments of ollama and vllm_serving and sglang_serving and llm_serving_declared_metrics ([#33](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/33)) ([b46acb1](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/b46acb1c9c1c0215caf484965910f862a69df9fa))
+
 ## [0.3.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.2.2...v0.3.0) (2026-12-24)
 
 
