@@ -28,6 +28,11 @@ argument_specs:
           declare the same engine, and the role passes the name as the engine
           label of the published declared metrics.
         default: sglang
+      sglang_serving_profile_defaults:
+        type: dict
+        description: >-
+          Shared settings that the profiles below copy through YAML anchors in
+          the defaults file. No task reads it; set sglang_serving_profiles instead.
       sglang_serving_profiles:
         type: dict
         description: >-
@@ -36,76 +41,3 @@ argument_specs:
           port, and speculative-decoding switches); the role renders one
           service unit per enabled profile and derives each profile's port
           from the shared serving port variable.
-        default:
-          flash-next-64k-1-fp8:
-            engine: sglang
-            max_model_len: 65536
-            kv_cache_dtype: fp8_e4m3
-            reasoning_parser: auto
-            tool_call_parser: auto
-            port: '{{ nvidia_gpu_guest_api_port }}'
-            enabled: false
-            mem_fraction_static: 0.93
-            mtp: false
-            ple_offload_embedding: true
-            max_num_seqs: 1
-          flash-next-64k-4-fp8:
-            engine: sglang
-            max_model_len: 65536
-            kv_cache_dtype: fp8_e4m3
-            reasoning_parser: auto
-            tool_call_parser: auto
-            port: '{{ nvidia_gpu_guest_api_port }}'
-            enabled: false
-            mem_fraction_static: 0.93
-            mtp: false
-            ple_offload_embedding: true
-            max_num_seqs: 4
-          flash-next-64k-8-fp8:
-            engine: sglang
-            max_model_len: 65536
-            kv_cache_dtype: fp8_e4m3
-            reasoning_parser: auto
-            tool_call_parser: auto
-            port: '{{ nvidia_gpu_guest_api_port }}'
-            enabled: false
-            mem_fraction_static: 0.93
-            mtp: false
-            ple_offload_embedding: true
-            max_num_seqs: 8
-          flash-next-64k-1-fp8-mtp:
-            engine: sglang
-            max_model_len: 65536
-            kv_cache_dtype: fp8_e4m3
-            reasoning_parser: auto
-            tool_call_parser: auto
-            port: '{{ nvidia_gpu_guest_api_port }}'
-            enabled: false
-            mem_fraction_static: 0.96
-            mtp: true
-            ple_offload_embedding: true
-            max_num_seqs: 1
-          flash-next-64k-4-fp8-mtp:
-            engine: sglang
-            max_model_len: 65536
-            kv_cache_dtype: fp8_e4m3
-            reasoning_parser: auto
-            tool_call_parser: auto
-            port: '{{ nvidia_gpu_guest_api_port }}'
-            enabled: false
-            mem_fraction_static: 0.96
-            mtp: true
-            ple_offload_embedding: true
-            max_num_seqs: 4
-          flash-next-64k-8-fp8-mtp:
-            engine: sglang
-            max_model_len: 65536
-            kv_cache_dtype: fp8_e4m3
-            reasoning_parser: auto
-            tool_call_parser: auto
-            port: '{{ nvidia_gpu_guest_api_port }}'
-            enabled: false
-            mem_fraction_static: 0.96
-            mtp: true
-            ple_offload_embedding: true
-            max_num_seqs: 8
