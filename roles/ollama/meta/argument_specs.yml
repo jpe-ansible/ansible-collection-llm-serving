@@ -1,0 +1,89 @@
+---
+argument_specs:
+  main:
+    short_description: Serve the Ollama engine with the AMD ROCm runtime on an LXC guest.
+    description: >-
+      Installs Ollama with its official install script, overlays the AMD ROCm
+      runtime, adds the service account to the groups that own the GPU device
+      nodes passed into the container, writes the systemd environment drop-in,
+      and verifies that the service is active.
+    options:
+      ollama_install_url:
+        type: str
+        description: >-
+          URL of the install script that the role downloads and pipes into a
+          shell; the script creates the service account and the systemd unit.
+        default: https://ollama.com/install.sh
+      ollama_rocm_tarball_url:
+        type: str
+        description: >-
+          URL of the ROCm runtime archive that the role overlays onto the
+          install tree, because the installer ships CPU and NVIDIA libraries
+          only.
+        default: https://ollama.com/download/ollama-linux-amd64-rocm.tar.zst
+      ollama_user:
+        type: str
+        description: >-
+          Service account that runs the server; the role adds it to the groups
+          that own the GPU device nodes.
+        default: ollama
+      ollama_models_dir:
+        type: path
+        description: >-
+          Directory that the role creates for the model store and that the
+          service reads through its environment drop-in.
+        default: /var/lib/ollama
+      ollama_import_dir:
+        type: path
+        description: >-
+          Directory that the role creates next to the model store for GGUF
+          model imports; the role ships no default, so every caller must
+          provide it.
+        required: true
+      ollama_api_port:
+        type: int
+        description: >-
+          TCP port that the service answers on; the role derives it from the
+          caller's service-port registry constant for this API
+          (tofu_data.constants.service_ports.ollama_api).
+      ollama_listen:
+        type: str
+        description: >-
+          Socket address that the service binds; the role derives it by
+          prefixing the API port with the bind address that listens on every
+          interface.
+      ollama_hsa_override_gfx_version:
+        type: str
+        description: >-
+          Graphics core version that the role writes as the ROCm override so
+          the service recognises the AMD GPU.
+        default: "10.3.0"
+      ollama_flash_attention:
+        type: str
+        description: >-
+          Value that the role writes for the flash-attention environment flag
+          of the service.
+        default: "1"
+      ollama_keep_alive:
+        type: str
+        description: >-
+          Duration that the role writes for how long the service keeps a
+          loaded model in memory between requests.
+        default: "30m"
+      ollama_num_parallel:
+        type: int
+        description: >-
+          Number of requests that the service handles concurrently; the role
+          derives it from the caller's shared concurrency cap
+          (ai_llm_concurrency).
+      ollama_gpu_device_nodes:
+        type: list
+        elements: path
+        description: >-
+          GPU device nodes that the role checks for and grants the service
+          account access to through their owning groups; the container tooling
+          passes the nodes into the guest.
+        default:
+          - /dev/kfd
+          - /dev/dri/card0
+          - /dev/dri/renderD128

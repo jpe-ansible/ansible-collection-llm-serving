@@ -1,0 +1,24 @@
+---
+argument_specs:
+  main:
+    short_description: Publish the declared serving capacity of a serving guest.
+    description: >-
+      Writes one metrics file for the node_exporter textfile collector that
+      declares the request slots, the context tokens per slot, and the
+      optional maximum generation rate of each published profile, labelled
+      with the guest accelerator, the profile, and the engine.
+    options:
+      llm_serving_declared_metrics_textfile_collector_dir:
+        type: path
+        description: >-
+          Directory that the role creates when missing and writes the declared
+          metrics file into; it must match the directory that the host metrics
+          collector scrapes.
+        default: /var/lib/node_exporter/textfile_collector
+      llm_serving_declared_metrics_metric_file:
+        type: str
+        description: >-
+          Name of the file that the role writes inside the collector directory
+          with the declared slots and context tokens of each published
+          profile.
+        default: llm_serving_declared.prom

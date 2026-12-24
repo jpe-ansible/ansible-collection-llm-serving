@@ -1,0 +1,111 @@
+---
+argument_specs:
+  main:
+    short_description: Serve the SGLang engine on a GPU guest.
+    description: >-
+      Installs the pinned SGLang release into the shared guest virtual
+      environment, renders one service unit per enabled serving profile,
+      activates the selected profile, and verifies that the profile answers on
+      its port.
+    options:
+      sglang_serving_version:
+        type: str
+        description: >-
+          Pinned SGLang release that the role installs from PyPI into the
+          guest virtual environment, which the role validates as a plain
+          numeric version.
+        default: "0.5.23"
+      sglang_serving_active_profile:
+        type: str
+        description: >-
+          Name of the profile that the role activates and health-checks; the
+          role derives it from the caller-provided map
+          llm_gpu_active_profiles_by_engine under the sglang key.
+      sglang_serving_engine:
+        type: str
+        description: >-
+          Name of the serving engine that this role runs; every profile must
+          declare the same engine, and the role passes the name as the engine
+          label of the published declared metrics.
+        default: sglang
+      sglang_serving_profiles:
+        type: dict
+        description: >-
+          Map of profile name to serving settings (enabled flag, engine,
+          context and request limits, KV cache type, memory fraction, parsers,
+          port, and speculative-decoding switches); the role renders one
+          service unit per enabled profile and derives each profile's port
+          from the shared serving port variable.
+        default:
+          flash-next-64k-1-fp8:
+            engine: sglang
+            max_model_len: 65536
+            kv_cache_dtype: fp8_e4m3
+            reasoning_parser: auto
+            tool_call_parser: auto
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            enabled: false
+            mem_fraction_static: 0.93
+            mtp: false
+            ple_offload_embedding: true
+            max_num_seqs: 1
+          flash-next-64k-4-fp8:
+            engine: sglang
+            max_model_len: 65536
+            kv_cache_dtype: fp8_e4m3
+            reasoning_parser: auto
+            tool_call_parser: auto
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            enabled: false
+            mem_fraction_static: 0.93
+            mtp: false
+            ple_offload_embedding: true
+            max_num_seqs: 4
+          flash-next-64k-8-fp8:
+            engine: sglang
+            max_model_len: 65536
+            kv_cache_dtype: fp8_e4m3
+            reasoning_parser: auto
+            tool_call_parser: auto
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            enabled: false
+            mem_fraction_static: 0.93
+            mtp: false
+            ple_offload_embedding: true
+            max_num_seqs: 8
+          flash-next-64k-1-fp8-mtp:
+            engine: sglang
+            max_model_len: 65536
+            kv_cache_dtype: fp8_e4m3
+            reasoning_parser: auto
+            tool_call_parser: auto
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            enabled: false
+            mem_fraction_static: 0.96
+            mtp: true
+            ple_offload_embedding: true
+            max_num_seqs: 1
+          flash-next-64k-4-fp8-mtp:
+            engine: sglang
+            max_model_len: 65536
+            kv_cache_dtype: fp8_e4m3
+            reasoning_parser: auto
+            tool_call_parser: auto
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            enabled: false
+            mem_fraction_static: 0.96
+            mtp: true
+            ple_offload_embedding: true
+            max_num_seqs: 4
+          flash-next-64k-8-fp8-mtp:
+            engine: sglang
+            max_model_len: 65536
+            kv_cache_dtype: fp8_e4m3
+            reasoning_parser: auto
+            tool_call_parser: auto
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            enabled: false
+            mem_fraction_static: 0.96
+            mtp: true
+            ple_offload_embedding: true
+            max_num_seqs: 8

@@ -1,0 +1,335 @@
+---
+argument_specs:
+  main:
+    short_description: Serve the vLLM engine on a GPU guest.
+    description: >-
+      Installs the pinned vLLM release together with its SM120 kernel and
+      FlashInfer dependencies, renders one service unit per enabled serving
+      profile, activates the selected profile, and verifies that the profile
+      answers on its port.
+    options:
+      vllm_serving_version:
+        type: str
+        description: >-
+          Pinned vLLM release that the role installs into the guest virtual
+          environment and compares against each profile's minimum engine
+          version.
+        default: "0.35.0"
+      vllm_serving_b12x_version:
+        type: str
+        description: >-
+          Pinned version of the SM120 kernel package that the role installs
+          beside vLLM.
+        default: "1.5.1"
+      vllm_serving_flashinfer_version:
+        type: str
+        description: >-
+          Pinned version of the FlashInfer packages that the role installs
+          beside vLLM, which must track the vLLM pin.
+        default: "0.7.0.post1"
+      vllm_serving_flashinfer_index_url:
+        type: str
+        description: >-
+          Extra package index that the role searches for the FlashInfer
+          wheels.
+        default: https://flashinfer.ai/whl/
+      vllm_serving_flashinfer_jit_cache_index_url:
+        type: str
+        description: >-
+          Second extra index that the role searches for the JIT-compiled
+          FlashInfer wheels; the role derives it by appending the cu130 suffix
+          to the FlashInfer index URL.
+      vllm_serving_cache_sync_notify_service:
+        type: bool
+        description: >-
+          When true, the shared model cache sync stops the serving units
+          before downloading a pending artifact and notifies the serving
+          handlers when the local model cache changes.
+        default: true
+      vllm_serving_active_profile:
+        type: str
+        description: >-
+          Name of the profile that the role activates and health-checks; the
+          role derives it from the caller-provided map
+          llm_gpu_active_profiles_by_engine under the vllm key.
+      vllm_serving_profiles_core:
+        type: dict
+        description: >-
+          Map of the core serving profiles, each with its engine, batching
+          limits, memory settings, and port; the role merges this map with the
+          specialized family map to form the full profile set.
+        default:
+          flash-next-64k-8-fp8-mtp:
+            enabled: false
+            engine: vllm
+            linear_backend: b12x
+            moe_backend: auto
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: qwen3
+            quantization: modelopt
+            kv_cache_dtype: fp8
+            engram_config:
+              cpu_offload: true
+            enable_flashinfer_autotune: false
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            speculative_config:
+              method: mtp
+              num_speculative_tokens: 3
+            max_model_len: 65536
+            max_num_seqs: 8
+            gpu_memory_utilization: 0.97
+            memory_screen_reserve_gib: 10
+          flash-next-64k-8-fp8-mtp0:
+            enabled: false
+            engine: vllm
+            linear_backend: b12x
+            moe_backend: auto
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: qwen3
+            quantization: modelopt
+            kv_cache_dtype: fp8
+            engram_config:
+              cpu_offload: true
+            enable_flashinfer_autotune: false
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            max_model_len: 65536
+            max_num_seqs: 8
+            gpu_memory_utilization: 0.97
+            memory_screen_reserve_gib: 10
+          flash-next-64k-8-fp8-mtp2:
+            enabled: false
+            engine: vllm
+            linear_backend: b12x
+            moe_backend: auto
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: qwen3
+            quantization: modelopt
+            kv_cache_dtype: fp8
+            engram_config:
+              cpu_offload: true
+            enable_flashinfer_autotune: false
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            speculative_config:
+              method: mtp
+              num_speculative_tokens: 2
+            max_model_len: 65536
+            max_num_seqs: 8
+            gpu_memory_utilization: 0.97
+            memory_screen_reserve_gib: 10
+          flash-next-64k-8-fp8-mtp4:
+            enabled: false
+            engine: vllm
+            linear_backend: b12x
+            moe_backend: auto
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: qwen3
+            quantization: modelopt
+            kv_cache_dtype: fp8
+            engram_config:
+              cpu_offload: true
+            enable_flashinfer_autotune: false
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            speculative_config:
+              method: mtp
+              num_speculative_tokens: 4
+            max_model_len: 65536
+            max_num_seqs: 8
+            gpu_memory_utilization: 0.97
+            memory_screen_reserve_gib: 10
+          flash-next-262k-1-fp8:
+            enabled: false
+            engine: vllm
+            linear_backend: b12x
+            moe_backend: auto
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: qwen3
+            quantization: modelopt
+            kv_cache_dtype: fp8
+            engram_config:
+              cpu_offload: true
+            enable_flashinfer_autotune: false
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            max_model_len: 200000
+            max_num_seqs: 1
+            gpu_memory_utilization: 0.99
+            memory_screen_reserve_gib: 4
+            kv_offloading_size: 8
+            kv_offloading_backend: native
+          flash-next-262k-2-fp8:
+            enabled: false
+            engine: vllm
+            linear_backend: b12x
+            moe_backend: auto
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: qwen3
+            quantization: modelopt
+            kv_cache_dtype: fp8
+            engram_config:
+              cpu_offload: true
+            enable_flashinfer_autotune: false
+            port: '{{ nvidia_gpu_guest_api_port }}'
+            max_model_len: 200000
+            max_num_seqs: 2
+            gpu_memory_utilization: 0.99
+            memory_screen_reserve_gib: 4
+            kv_offloading_size: 14
+            kv_offloading_backend: native
+      vllm_serving_profiles:
+        type: dict
+        description: >-
+          Map of every serving profile that the role validates, renders, and
+          switches between; the role derives it by merging the core profile
+          map with the specialized family map.
+      vllm_serving_engine:
+        type: str
+        description: >-
+          Name of the serving engine that this role runs; every profile must
+          declare the same engine, and the role passes the name as the engine
+          label of the published declared metrics.
+        default: vllm
+      vllm_serving_profiles_specialized:
+        type: dict
+        description: >-
+          Map of model-specific serving profiles that the role merges into the
+          core profile map, each entry serving one registered model family.
+        default:
+          qwen36-35b-a3b:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 32768
+            max_num_seqs: 4
+            gpu_memory_utilization: 0.85
+            kv_cache_dtype: auto
+            memory_screen_reserve_gib: 10
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_xml
+            reasoning_parser: qwen3
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          nemotron-super-1x8192:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 8192
+            max_num_seqs: 1
+            gpu_memory_utilization: 0.9
+            kv_cache_dtype: auto
+            memory_screen_reserve_gib: 8
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: super_v3
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          nemotron-super-2x4096:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 4096
+            max_num_seqs: 2
+            gpu_memory_utilization: 0.9
+            kv_cache_dtype: auto
+            memory_screen_reserve_gib: 8
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: super_v3
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          muse-glimmer-30b:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 16384
+            max_num_seqs: 4
+            gpu_memory_utilization: 0.85
+            kv_cache_dtype: auto
+            memory_screen_reserve_gib: 10
+            enable_auto_tool_choice: true
+            tool_call_parser: muse_glimmer
+            reasoning_parser: muse_glimmer
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          nemotron-lightning-30b-a3b:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 32768
+            max_num_seqs: 4
+            gpu_memory_utilization: 0.85
+            kv_cache_dtype: auto
+            memory_screen_reserve_gib: 10
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: nemotron_v3
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          nemotron-lightning-256k-8-fp8:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 200000
+            max_num_seqs: 8
+            gpu_memory_utilization: 0.85
+            kv_cache_dtype: fp8
+            memory_screen_reserve_gib: 10
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: nemotron_v3
+            generation_config: auto
+            sampling_params: {temperature: 1.0, top_p: 0.95}
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          nemotron-lightning-1m-1-fp8:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 200000
+            max_num_seqs: 1
+            gpu_memory_utilization: 0.85
+            kv_cache_dtype: fp8
+            memory_screen_reserve_gib: 10
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: nemotron_v3
+            generation_config: auto
+            sampling_params: {temperature: 1.0, top_p: 0.95}
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          nemotron-lightning-1m-2-fp8:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 200000
+            max_num_seqs: 2
+            gpu_memory_utilization: 0.85
+            kv_cache_dtype: fp8
+            memory_screen_reserve_gib: 10
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: nemotron_v3
+            generation_config: auto
+            sampling_params: {temperature: 1.0, top_p: 0.95}
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          nemotron-super-vl-64k-8:
+            enabled: true
+            engine: vllm
+            linear_backend: auto
+            moe_backend: auto
+            max_model_len: 65536
+            max_num_seqs: 8
+            gpu_memory_utilization: 0.89
+            kv_cache_dtype: fp8
+            memory_screen_reserve_gib: 8
+            enable_auto_tool_choice: true
+            tool_call_parser: qwen3_coder
+            reasoning_parser: nemotron_v3
+            generation_config: auto
+            minimum_engine_version: "0.32.0"
+            port: '{{ nvidia_gpu_guest_api_port }}'
