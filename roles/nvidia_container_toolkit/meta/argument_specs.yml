@@ -1,0 +1,63 @@
+---
+argument_specs:
+  main:
+    short_description: Give the container engine GPU access on a GPU guest.
+    description: >-
+      Adds the package repository that carries the GPU container toolkit,
+      installs the pinned toolkit packages, registers the GPU runtime with the
+      container engine, writes the CDI specification for the host GPUs, and
+      verifies GPU access from a throwaway container.
+    options:
+      nvidia_container_toolkit_repo_name:
+        type: str
+        description: >-
+          Name of the apt repository entry that the role writes; it matches
+          the package source that the shared GPU guest role uses.
+        default: nvidia-cuda
+      nvidia_container_toolkit_repo_uri:
+        type: str
+        description: >-
+          Base URL of the package repository that carries the container
+          toolkit; the role derives it from the target's distribution major
+          version fact (ansible_facts.distribution_major_version).
+      nvidia_container_toolkit_repo_key_url:
+        type: str
+        description: >-
+          URL of the public key that signs the package repository; the role
+          derives it by appending the key file name to the repository URI.
+      nvidia_container_toolkit_package_version:
+        type: str
+        description: >-
+          Package version that the role installs for the container toolkit and
+          its three library dependencies.
+        default: "1.20.1-1"
+      nvidia_container_toolkit_no_cgroups:
+        type: bool
+        description: >-
+          When true, the role writes no-cgroups = true into the runtime
+          configuration, leaving GPU device cgroup access to the container's
+          own configuration.
+        default: true
+      nvidia_container_toolkit_runtime_config_path:
+        type: path
+        description: >-
+          Path of the container runtime configuration file that the role edits
+          to set no-cgroups.
+        default: /etc/nvidia-container-runtime/config.toml
+      nvidia_container_toolkit_cdi_spec_path:
+        type: path
+        description: >-
+          Path of the CDI specification file that the role generates for the
+          host GPUs.
+        default: /etc/cdi/nvidia.yaml
+      nvidia_container_toolkit_sample_image:
+        type: str
+        description: >-
+          Pinned container image that the role runs in a throwaway container
+          to verify GPU access.
+        default: "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852"
+      nvidia_container_toolkit_verify_container_name:
+        type: str
+        description: >-
+          Name under which the role runs the verification container.
+        default: nvidia-container-toolkit-verify
