@@ -1,0 +1,104 @@
+---
+argument_specs:
+  main:
+    short_description: Serve the Strata model engine on a GPU guest.
+    description: >-
+      Installs the pinned Strata source, resolves the registered artifact from
+      the shared registry, verifies the trusted read-only model-store mount and
+      the registered GGUF shards, generates the batch, context, and speculative
+      configuration, installs and activates the service unit, and verifies the
+      health endpoint and the Prometheus metrics surface.
+    options:
+      strata_serving_version:
+        type: str
+        description: >-
+          Git reference of the pinned Strata source revision that the role
+          checks out.
+        default: "4f07a6b1821ddb9f367ed113d68341d7761b1ceb"
+      strata_serving_repo:
+        type: str
+        description: >-
+          Git URL of the source repository that the role clones.
+        default: https://github.com/Niko1221/Strata.git
+      strata_serving_artifact_id:
+        type: str
+        description: >-
+          Stable identifier of the model artifact that the role resolves from
+          the shared artifact registry.
+        default: flash-next-iq3-s
+      strata_serving_trusted_repo:
+        type: str
+        description: >-
+          Repository that the resolved artifact must come from; the role
+          derives it from the registry entry of the selected artifact
+          identifier.
+      strata_serving_model_size:
+        type: str
+        description: >-
+          Model size and quantization label that the role passes to the setup
+          script and uses to locate the model GGUF directory.
+        default: IQ3_S
+      strata_serving_context_tokens:
+        type: int
+        description: >-
+          Context window, in tokens, that the role configures; the role
+          requires at least 6144 tokens.
+        default: 65536
+      strata_serving_parallel:
+        type: int
+        description: >-
+          Number of parallel batch slots that the role configures; the role
+          accepts 1, 4, or 8.
+        default: 1
+      strata_serving_source_dir:
+        type: path
+        description: >-
+          Directory that the role clones the Strata source into; the role
+          derives it by appending strata to the shared guest install directory
+          nvidia_gpu_guest_install_dir.
+      strata_serving_data_dir:
+        type: path
+        description: >-
+          Writable directory that the role passes to the setup script for the
+          generated run data; the role derives it by appending strata-data to
+          the shared model cache mount path
+          nvidia_gpu_guest_model_cache_mount_path.
+      strata_serving_config_filename:
+        type: str
+        description: >-
+          File name of the configuration that the setup script generates
+          inside the source directory.
+        default: strata-iq3_s.json
+      strata_serving_run_script_filename:
+        type: str
+        description: >-
+          File name of the launch script that the setup script generates
+          inside the source directory.
+        default: run-iq3_s.sh
+      strata_serving_config_file:
+        type: path
+        description: >-
+          Path of the generated configuration that the role inspects and
+          validates; the role derives it from the source directory and the
+          configuration file name.
+      strata_serving_run_script:
+        type: path
+        description: >-
+          Path of the launch script that the service unit executes; the role
+          derives it from the source directory and the run script file name.
+      strata_serving_unit:
+        type: str
+        description: >-
+          Name of the systemd unit that the role installs and restarts; the
+          role derives it from the shared guest unit prefix.
+      strata_serving_listen_host:
+        type: str
+        description: >-
+          Network address that the setup script binds the server to.
+        default: "0.0.0.0"
+      strata_serving_request_lines:
+        type: int
+        description: >-
+          Value of the request lines environment variable that the role sets
+          for the setup script and the service unit.
+        default: 1

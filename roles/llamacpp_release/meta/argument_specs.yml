@@ -1,0 +1,58 @@
+---
+argument_specs:
+  main:
+    short_description: Share the pinned llama.cpp release contract.
+    description: >-
+      Holds the release tag that the serving roles share, loads the pinned
+      release settings into the caller scope, requires the artifact cache proxy
+      that the published inventory declares, and downloads one pinned release
+      archive by name through that proxy.
+    options:
+      llamacpp_release_tag:
+        type: str
+        description: >-
+          Release tag of the pinned llama.cpp build that the role builds the
+          asset download URL from.
+        default: b13368
+      llamacpp_release_download_url:
+        type: str
+        description: >-
+          Base URL that the download task fetches the release archive from;
+          the role derives it from the release tag variable.
+      llamacpp_release_proxy_urls:
+        type: list
+        elements: str
+        description: >-
+          List of artifact cache proxy endpoints that the role requires before
+          fetching external artifacts; the role derives it from the cache
+          proxy mapping that the published inventory declares.
+      llamacpp_release_proxy_url:
+        type: str
+        description: >-
+          Single artifact cache proxy endpoint that the download environment
+          applies; the role derives it as the first entry of the cache proxy
+          list, empty when the list is empty.
+      llamacpp_release_proxy_environment:
+        type: dict
+        description: >-
+          Map of environment variables that the download task applies; the
+          role derives the proxy entries from the selected cache proxy
+          endpoint and disables the model hub update check.
+      llamacpp_release_asset_name:
+        type: str
+        description: >-
+          File name of the release archive that the download task fetches and
+          checksum-verifies.
+        required: true
+      llamacpp_release_asset_sha256:
+        type: str
+        description: >-
+          SHA-256 digest that the download task verifies the fetched archive
+          against.
+        required: true
+      llamacpp_release_download_path:
+        type: path
+        description: >-
+          Local path that the download task writes the fetched release archive
+          to.
+        required: true
