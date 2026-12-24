@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.2.1...v0.2.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **llm_gpu_serving:** start the model store check with Python ([#29](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/29)) ([1b4378f](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/1b4378f5e7fb5f7beeb088e5a23cbc899d44d653))
+
 ## [0.2.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.2.0...v0.2.1) (2026-12-23)
 
 
