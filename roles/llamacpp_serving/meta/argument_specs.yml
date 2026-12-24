@@ -1,0 +1,129 @@
+---
+argument_specs:
+  main:
+    short_description: Serve the llama.cpp engine on a GPU guest.
+    description: >-
+      Installs the pinned llama.cpp release together with its CUDA runtime,
+      renders one service unit per enabled serving profile, activates the
+      selected profile, and verifies that the profile answers on its port.
+    options:
+      llamacpp_serving_asset_name:
+        type: str
+        description: >-
+          File name of the pinned engine release archive that the role
+          downloads and installs; the role derives it from the shared release
+          pin llamacpp_release_cuda_asset.
+      llamacpp_serving_cudart_asset_name:
+        type: str
+        description: >-
+          File name of the pinned CUDA runtime archive installed beside the
+          engine; the role derives it from the shared release pin
+          llamacpp_release_cuda_runtime_asset.
+      llamacpp_serving_install_dir:
+        type: path
+        description: >-
+          Directory the role installs the engine into; the role derives it by
+          appending llama.cpp to the shared guest install directory
+          nvidia_gpu_guest_install_dir.
+      llamacpp_serving_server_bin:
+        type: path
+        description: >-
+          Path of the engine server binary that the role inspects, installs,
+          and starts; the role derives it as llama-server inside the engine
+          install directory.
+      llamacpp_serving_asset_marker:
+        type: path
+        description: >-
+          File that records the name of the installed release archive so a
+          changed selection triggers a reinstall; the role derives it inside
+          the engine install directory.
+      llamacpp_serving_cache_sync_notify_service:
+        type: bool
+        description: >-
+          When true, the shared model cache sync stops the serving units
+          before downloading a pending artifact and notifies the serving
+          handlers when the local model cache changes.
+        default: true
+      llamacpp_serving_active_profile:
+        type: str
+        description: >-
+          Name of the profile that the role activates and health-checks; the
+          role derives it from the caller-provided map
+          llm_gpu_active_profiles_by_engine under the llama_cpp key.
+      llamacpp_serving_profiles:
+        type: dict
+        description: >-
+          Map of profile name to serving settings (enabled flag, engine,
+          context and sequence limits, GPU layer count, port, and extra
+          engine arguments); the role renders one service unit per enabled
+          profile and derives each profile's port from the shared serving
+          port variable.
+        default:
+          small:
+            enabled: true
+            engine: llama_cpp
+            max_model_len: 8192
+            max_num_seqs: 4
+            flash_attention: true
+            gpu_layers: 99
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          max:
+            enabled: true
+            engine: llama_cpp
+            max_model_len: 131072
+            max_num_seqs: 1
+            flash_attention: true
+            gpu_layers: 99
+            extra_args:
+              - -lm
+              - mmap
+              - -lzm
+              - 'on'
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          glm-flash:
+            enabled: true
+            engine: llama_cpp
+            max_model_len: 8192
+            max_num_seqs: 1
+            flash_attention: true
+            gpu_layers: 99
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          flash-next-gguf:
+            enabled: false
+            engine: llama_cpp
+            max_model_len: 65536
+            max_num_seqs: 8
+            flash_attention: true
+            gpu_layers: 99
+            speculative_draft_tokens: 2
+            extra_args:
+              - --perf
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          flash-next-gguf-262k-1:
+            enabled: false
+            engine: llama_cpp
+            max_model_len: 200000
+            max_num_seqs: 1
+            flash_attention: true
+            gpu_layers: 99
+            kv_cache_dtype: q4_0
+            extra_args:
+              - --perf
+            port: '{{ nvidia_gpu_guest_api_port }}'
+          flash-next-gguf-262k-2:
+            enabled: false
+            engine: llama_cpp
+            max_model_len: 200000
+            max_num_seqs: 2
+            flash_attention: true
+            gpu_layers: 99
+            kv_cache_dtype: q4_0
+            extra_args:
+              - --perf
+            port: '{{ nvidia_gpu_guest_api_port }}'
+      llamacpp_serving_engine:
+        type: str
+        description: >-
+          Name of the serving engine that this role runs; every profile must
+          declare the same engine.
+        default: llama_cpp
