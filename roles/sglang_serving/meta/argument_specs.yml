@@ -1,0 +1,43 @@
+---
+argument_specs:
+  main:
+    short_description: Serve the SGLang engine on a GPU guest.
+    description: >-
+      Installs the pinned SGLang release into the shared guest virtual
+      environment, renders one service unit per enabled serving profile,
+      activates the selected profile, and verifies that the profile answers on
+      its port.
+    options:
+      sglang_serving_version:
+        type: str
+        description: >-
+          Pinned SGLang release that the role installs from PyPI into the
+          guest virtual environment, which the role validates as a plain
+          numeric version.
+        default: "0.5.23"
+      sglang_serving_active_profile:
+        type: str
+        description: >-
+          Name of the profile that the role activates and health-checks; the
+          role derives it from the caller-provided map
+          llm_gpu_active_profiles_by_engine under the sglang key.
+      sglang_serving_engine:
+        type: str
+        description: >-
+          Name of the serving engine that this role runs; every profile must
+          declare the same engine, and the role passes the name as the engine
+          label of the published declared metrics.
+        default: sglang
+      sglang_serving_profile_defaults:
+        type: dict
+        description: >-
+          Shared settings that the profiles below copy through YAML anchors in
+          the defaults file. No task reads it; set sglang_serving_profiles instead.
+      sglang_serving_profiles:
+        type: dict
+        description: >-
+          Map of profile name to serving settings (enabled flag, engine,
+          context and request limits, KV cache type, memory fraction, parsers,
+          port, and speculative-decoding switches); the role renders one
+          service unit per enabled profile and derives each profile's port
+          from the shared serving port variable.

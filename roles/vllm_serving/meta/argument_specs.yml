@@ -1,0 +1,78 @@
+---
+argument_specs:
+  main:
+    short_description: Serve the vLLM engine on a GPU guest.
+    description: >-
+      Installs the pinned vLLM release together with its SM120 kernel and
+      FlashInfer dependencies, renders one service unit per enabled serving
+      profile, activates the selected profile, and verifies that the profile
+      answers on its port.
+    options:
+      vllm_serving_version:
+        type: str
+        description: >-
+          Pinned vLLM release that the role installs into the guest virtual
+          environment and compares against each profile's minimum engine
+          version.
+        default: "0.35.0"
+      vllm_serving_b12x_version:
+        type: str
+        description: >-
+          Pinned version of the SM120 kernel package that the role installs
+          beside vLLM.
+        default: "1.5.1"
+      vllm_serving_flashinfer_version:
+        type: str
+        description: >-
+          Pinned version of the FlashInfer packages that the role installs
+          beside vLLM, which must track the vLLM pin.
+        default: "0.7.0.post1"
+      vllm_serving_flashinfer_index_url:
+        type: str
+        description: >-
+          Extra package index that the role searches for the FlashInfer
+          wheels.
+        default: https://flashinfer.ai/whl/
+      vllm_serving_flashinfer_jit_cache_index_url:
+        type: str
+        description: >-
+          Second extra index that the role searches for the JIT-compiled
+          FlashInfer wheels; the role derives it by appending the cu130 suffix
+          to the FlashInfer index URL.
+      vllm_serving_cache_sync_notify_service:
+        type: bool
+        description: >-
+          When true, the shared model cache sync stops the serving units
+          before downloading a pending artifact and notifies the serving
+          handlers when the local model cache changes.
+        default: true
+      vllm_serving_active_profile:
+        type: str
+        description: >-
+          Name of the profile that the role activates and health-checks; the
+          role derives it from the caller-provided map
+          llm_gpu_active_profiles_by_engine under the vllm key.
+      vllm_serving_profiles_core:
+        type: dict
+        description: >-
+          Map of the core serving profiles, each with its engine, batching
+          limits, memory settings, and port; the role merges this map with the
+          specialized family map to form the full profile set.
+      vllm_serving_profiles:
+        type: dict
+        description: >-
+          Map of every serving profile that the role validates, renders, and
+          switches between; the role derives it by merging the core profile
+          map with the specialized family map.
+      vllm_serving_engine:
+        type: str
+        description: >-
+          Name of the serving engine that this role runs; every profile must
+          declare the same engine, and the role passes the name as the engine
+          label of the published declared metrics.
+        default: vllm
+      vllm_serving_profiles_specialized:
+        type: dict
+        description: >-
+          Map of model-specific serving profiles that the role merges into the
+          core profile map, each entry serving one registered model family.
