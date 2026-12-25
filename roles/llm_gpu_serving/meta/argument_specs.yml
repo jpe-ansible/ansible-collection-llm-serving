@@ -5,17 +5,15 @@ argument_specs:
   main:
     short_description: Serves large language models on local GPU accelerators
     description: >-
-      Installs the serving runtime, renders the service units and health
-      checks for the declared serving profiles, and keeps the selected model
-      artifacts in the local model cache. Set or computed while the play
-      runs, so not checked at the start: llm_gpu_serving_api_port, llm_gpu_serving_co_resident_api_port,
-      llm_gpu_serving_llamacpp_asset_name, llm_gpu_serving_llamacpp_cudart_asset_name,
-      llm_gpu_serving_profiles, llm_gpu_serving_uv_environment, llm_profiles.
+      Installs the serving runtime, renders the service units and health checks for the declared serving profiles, and
+      keeps the selected model artifacts in the local model cache. Set or computed while the play runs, so not checked
+      at the start: llm_gpu_serving_api_port, llm_gpu_serving_co_resident_api_port,
+      llm_gpu_serving_llamacpp_asset_name, llm_gpu_serving_llamacpp_cudart_asset_name, llm_gpu_serving_profiles,
+      llm_gpu_serving_uv_environment, llm_profiles.
     options:
       llm_gpu_serving_user:
         type: str
-        description: Name of the system account that owns and runs the serving
-          services.
+        description: Name of the system account that owns and runs the serving services.
         default: llm-gpu-serving
       llm_gpu_serving_group:
         type: str
@@ -35,17 +33,14 @@ argument_specs:
         default: /opt/llm-gpu-serving
       llm_gpu_serving_venv:
         type: path
-        description: Directory of the Python environment the serving tools
-          run from.
+        description: Directory of the Python environment the serving tools run from.
       llm_gpu_serving_python:
         type: str
-        description: Version of Python the serving environment is created
-          with.
+        description: Version of Python the serving environment is created with.
         default: "3.12"
       llm_gpu_serving_uv_bin:
         type: path
-        description: Path of the package installer the role uses for Python
-          packages.
+        description: Path of the package installer the role uses for Python packages.
         default: /usr/local/bin/uv
       llm_gpu_serving_uv_version:
         type: str
@@ -59,13 +54,11 @@ argument_specs:
         default: /etc/systemd/system
       llm_gpu_serving_unit_prefix:
         type: str
-        description: Prefix used for the names of the generated service
-          units.
+        description: Prefix used for the names of the generated service units.
         default: llm-gpu-serving
       llm_gpu_serving_health_retries:
         type: int
-        description: Number of health checks the role performs before it
-          gives up.
+        description: Number of health checks the role performs before it gives up.
         default: 180
       llm_gpu_serving_health_delay:
         type: int
@@ -73,45 +66,36 @@ argument_specs:
         default: 5
       llm_gpu_serving_health_journal_lines:
         type: int
-        description: Number of journal lines the role shows when a health
-          check fails.
+        description: Number of journal lines the role shows when a health check fails.
         default: 80
       llm_gpu_serving_health_redact_regex:
         type: str
-        description: Pattern the role uses to hide secret shaped values
-          in logged output.
+        description: Pattern the role uses to hide secret shaped values in logged output.
         default: (?i)(bearer\s+|api[-_]?key[=\s:]+|token[=\s:]+|\bhf_|\bsk-)[A-Za-z0-9._~+/=-]+
       llm_gpu_serving_model_cache_mount_path:
         type: path
-        description: Mount point of the writable cache that stores downloaded
-          models.
+        description: Mount point of the writable cache that stores downloaded models.
       llm_gpu_serving_model_origin_mount_path:
         type: path
         description: Mount point that holds the original model files.
       llm_gpu_serving_model_origin_mount_read_only:
         type: bool
-        description: Whether the mount that holds the original model files
-          is read only.
+        description: Whether the mount that holds the original model files is read only.
       llm_gpu_serving_model_cache_path:
         type: path
-        description: Directory inside the cache mount where model files
-          are stored.
+        description: Directory inside the cache mount where model files are stored.
       llm_gpu_serving_uv_cache_dir:
         type: path
-        description: Directory the package installer uses for its package
-          cache.
+        description: Directory the package installer uses for its package cache.
       llm_gpu_serving_uv_python_install_dir:
         type: path
-        description: Directory the package installer uses for the Python
-          builds it installs.
+        description: Directory the package installer uses for the Python builds it installs.
       llm_gpu_serving_uv_tool_dir:
         type: path
-        description: Directory the package installer uses for the command
-          line tools it installs.
+        description: Directory the package installer uses for the command line tools it installs.
       llm_gpu_serving_uv_tool_bin_dir:
         type: path
-        description: Directory that holds the executables of the installed
-          command line tools.
+        description: Directory that holds the executables of the installed command line tools.
       llm_gpu_serving_huggingface_hub_version:
         type: str
         description: Version of the model hub package the role installs.
@@ -120,25 +104,21 @@ argument_specs:
         description: Directory the hub tools keep downloads and caches in.
       llm_gpu_serving_api_port_key:
         type: str
-        description: Key that selects the shared serving port from the port
-          registry.
+        description: Key that selects the shared serving port from the port registry.
         default: llm_fast_api
       llm_gpu_serving_co_resident_profiles:
         type: list
         elements: str
-        description: Names of the profiles that run beside the main serving
-          profile.
+        description: Names of the profiles that run beside the main serving profile.
         default: []
       llm_gpu_serving_co_resident_route_overrides:
         type: dict
-        description: Per profile settings that switch individual co-resident
-          routes on or off.
+        description: Per profile settings that switch individual co-resident routes on or off.
         default: {}
       llm_gpu_serving_cache_sync_tolerated_compute_apps:
         type: list
         elements: str
-        description: Names of processes that may keep using the accelerator
-          during a model download.
+        description: Names of processes that may keep using the accelerator during a model download.
         default: []
       llm_gpu_serving_vllm_version:
         type: str
@@ -159,12 +139,10 @@ argument_specs:
         default: https://flashinfer.ai/whl/
       llm_gpu_serving_flashinfer_jit_cache_index_url:
         type: str
-        description: Index the role downloads prebuilt FlashInfer kernel
-          caches from.
+        description: Index the role downloads prebuilt FlashInfer kernel caches from.
       llm_gpu_serving_cuda_version:
         type: str
-        description: Version of the CUDA toolkit the role installs for runtime
-          kernel compilation.
+        description: Version of the CUDA toolkit the role installs for runtime kernel compilation.
       llm_gpu_serving_cuda_home:
         type: path
         description: Directory of the installed CUDA toolkit.
@@ -191,8 +169,7 @@ argument_specs:
         description: Directory that holds the llama.cpp executables.
       llm_gpu_serving_llamacpp_cudart_dir:
         type: path
-        description: Directory that holds the CUDA runtime files used by
-          llama.cpp.
+        description: Directory that holds the CUDA runtime files used by llama.cpp.
       llm_gpu_serving_llamacpp_server_bin:
         type: path
         description: Path of the llama.cpp server executable.
@@ -207,15 +184,13 @@ argument_specs:
         description: Release tag of the audio.cpp archive the role downloads.
       llm_gpu_serving_audio_cpp_release_download_url:
         type: str
-        description: Location the audio.cpp release archive is downloaded
-          from.
+        description: Location the audio.cpp release archive is downloaded from.
       llm_gpu_serving_audio_cpp_server_asset_name:
         type: str
         description: Name of the audio.cpp server archive the role downloads.
       llm_gpu_serving_audio_cpp_server_sha256:
         type: str
-        description: Checksum the downloaded audio.cpp archive is verified
-          against.
+        description: Checksum the downloaded audio.cpp archive is verified against.
       llm_gpu_serving_audio_cpp_backend:
         type: str
         description: Compute backend the audio server runs with.
@@ -242,84 +217,65 @@ argument_specs:
         default: small
       llm_gpu_serving_profile_overrides:
         type: dict
-        description: Per profile settings that replace values of the shared
-          profile definitions.
+        description: Per profile settings that replace values of the shared profile definitions.
         default: {}
       llm_gpu_serving_profile_artifact_overrides:
         type: dict
-        description: Per profile settings that replace the selected model
-          artifact.
+        description: Per profile settings that replace the selected model artifact.
         default: {}
       llm_gpu_serving_cache_sync_mode:
         type: str
-        description: Way the cache synchronisation moves model files; the
-          role has no default for it.
+        description: Way the cache synchronisation moves model files; the role has no default for it.
       llm_gpu_serving_host_audio_cpp_bin:
         type: path
-        description: Path of the audio server executable the service runs;
-          the role has no default for it.
+        description: Path of the audio server executable the service runs; the role has no default for it.
       llm_gpu_serving_host_audio_cpp_config_file:
         type: path
-        description: Configuration file the audio service renders; the role
-          has no default for it.
+        description: Configuration file the audio service renders; the role has no default for it.
       llm_gpu_serving_host_bind_host:
         type: str
-        description: Endpoint the serving services bind to; the role has
-          no default for it.
+        description: Address the serving services bind to; the role has no default for it.
       llm_gpu_serving_host_contract_enabled:
         type: bool
-        description: Whether the service contract is applied; the role has
-          no default for it.
+        description: Whether the service contract is applied; the role has no default for it.
       llm_gpu_serving_host_contract_scope:
         type: str
-        description: Scope the service contract applies to; the role has
-          no default for it.
+        description: Scope the service contract applies to; the role has no default for it.
       llm_gpu_serving_host_contract_state:
         type: str
-        description: State the service contract sets the unit to; the role
-          has no default for it.
+        description: State the service contract sets the unit to; the role has no default for it.
       llm_gpu_serving_host_contract_unit_dir:
         type: path
-        description: Directory that holds the service units of the contract;
-          the role has no default for it.
+        description: Directory that holds the service units of the contract; the role has no default for it.
       llm_gpu_serving_host_contract_unit_path:
         type: path
-        description: Path of the service unit the contract manages; the
-          role has no default for it.
+        description: Path of the service unit the contract manages; the role has no default for it.
       llm_gpu_serving_host_contract_vars_path:
         type: path
-        description: Path of the variable file the service contract reads;
-          the role has no default for it.
+        description: Path of the variable file the service contract reads; the role has no default for it.
       llm_gpu_serving_host_hf_home_override:
         type: path
-        description: Directory that replaces the hub cache location for
-          the services; the role has no default for it.
+        description: >-
+          Directory that replaces the hub cache location for the services; the role has no default for it.
       llm_gpu_serving_host_llamacpp_bin:
         type: path
-        description: Path of the llama.cpp server executable the service
-          runs; the role has no default for it.
+        description: Path of the llama.cpp server executable the service runs; the role has no default for it.
       llm_gpu_serving_host_model_cache_mount_path:
         type: path
-        description: Mount point the services read the model cache from;
-          the role has no default for it.
+        description: Mount point the services read the model cache from; the role has no default for it.
       llm_gpu_serving_host_vllm_bin:
         type: path
-        description: Path of the vLLM server executable the service runs;
-          the role has no default for it.
+        description: Path of the vLLM server executable the service runs; the role has no default for it.
       llm_gpu_serving_host_working_directory:
         type: path
-        description: Directory the serving service starts in; the role has
-          no default for it.
+        description: Directory the serving service starts in; the role has no default for it.
       llm_gpu_serving_listen_host:
         type: str
-        description: Endpoint the serving services listen on; the role has
-          no default for it.
+        description: Address the serving services listen on; the role has no default for it.
       llm_gpu_serving_paused:
         type: bool
-        description: Whether the role leaves the serving services untouched;
-          the role has no default for it.
+        description: Whether the role leaves the serving services untouched; the role has no default for it.
       llm_gpu_serving_render_only:
         type: bool
         description: >-
-          Whether the role only renders configuration without changing services;
-          the role has no default for it.
+          Whether the role only renders configuration without changing services; the role has no default for it.

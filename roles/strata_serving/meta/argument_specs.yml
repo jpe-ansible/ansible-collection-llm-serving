@@ -3,51 +3,59 @@
 # checks and coerces every value when the role starts.
 argument_specs:
   main:
-    short_description: Install and run the model serving engine
+    short_description: Serve the Strata model engine on a GPU guest
     description: >-
-      Install the model serving engine, write its configuration and run
-      script, and start it as a service. Set or computed while the play
-      runs, so not checked at the start: strata_serving_config_file, strata_serving_data_dir,
-      strata_serving_run_script, strata_serving_source_dir, strata_serving_trusted_repo,
-      strata_serving_unit.
+      Installs the pinned Strata source, resolves the registered artifact from the shared registry, verifies the
+      trusted read-only model-store mount and the registered GGUF shards, generates the batch, context, and
+      speculative configuration, installs and activates the service unit, and verifies the health endpoint and the
+      Prometheus metrics surface. Set or computed while the play runs, so not checked at the start:
+      strata_serving_config_file, strata_serving_data_dir, strata_serving_run_script, strata_serving_source_dir,
+      strata_serving_trusted_repo, strata_serving_unit.
     options:
       strata_serving_version:
         type: str
-        description: Revision of the serving engine source that is checked
-          out.
+        description: Git reference of the pinned Strata source revision that the role checks out.
       strata_serving_repo:
         type: str
-        description: Repository the serving engine source is cloned from.
+        description: Git URL of the source repository that the role clones.
         default: https://github.com/Niko1221/Strata.git
       strata_serving_artifact_id:
         type: str
-        description: Identifier of the model artifact used by the role.
+        description: >-
+          Stable identifier of the model artifact that the role resolves from the shared artifact registry.
         default: flash-next-iq3-s
       strata_serving_model_size:
         type: str
-        description: Size variant of the model that is served.
+        description: >-
+          Model size and quantization label that the role passes to the setup script and uses to locate the model GGUF
+          directory.
         default: IQ3_S
       strata_serving_context_tokens:
         type: int
-        description: Number of context tokens the server allows per request.
+        description: >-
+          Context window, in tokens, that the role configures; the role requires at least 6144 tokens.
         default: 65536
       strata_serving_parallel:
         type: int
-        description: Number of requests the server handles at the same time.
+        description: Number of parallel batch slots that the role configures; the role accepts 1, 4, or 8.
         default: 1
       strata_serving_config_filename:
         type: str
-        description: Name of the configuration file written for the server.
+        description: >-
+          File name of the configuration that the setup script generates inside the source directory.
         default: strata-iq3_s.json
       strata_serving_run_script_filename:
         type: str
-        description: Name of the start script written for the server.
+        description: >-
+          File name of the launch script that the setup script generates inside the source directory.
         default: run-iq3_s.sh
       strata_serving_listen_host:
         type: str
-        description: Address the server listens on.
+        description: Network address that the setup script binds the server to.
         default: 0.0.0.0
       strata_serving_request_lines:
         type: int
-        description: Number of lines the server keeps for each request.
+        description: >-
+          Value of the request lines environment variable that the role sets for the setup script and the service
+          unit.
         default: 1

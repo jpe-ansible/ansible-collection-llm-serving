@@ -5,35 +5,26 @@ argument_specs:
   main:
     short_description: Configure a container based model serving workload
     description: >-
-      Renders and manages a container based inference serving workload,
-      covering the container image, the generated service unit, accelerator
-      device access, model cache locations, and the readiness check. Set
-      or computed while the play runs, so not checked at the start: vllm_container_serving_active_profile,
+      Renders and manages a container based inference serving workload, covering the container image, the generated
+      service unit, accelerator device access, model cache locations, and the readiness check. Set or computed while
+      the play runs, so not checked at the start: vllm_container_serving_active_profile,
       vllm_container_serving_model_subdirectory, vllm_container_serving_profiles,
       vllm_container_serving_profiles_core.
     options:
-      vllm_container_serving_render_only:
-        type: bool
-        description: >-
-          Stops the role after rendering the configuration without applying
-          any change; the role has no default for it.
       vllm_container_serving_engine:
         type: str
         description: Names the serving engine that the role configures.
         default: vllm_container
       vllm_container_serving_image:
         type: str
-        description: Sets the container image reference used for the serving
-          workload.
+        description: Sets the container image reference used for the serving workload.
       vllm_container_serving_quadlet_dir:
         type: path
-        description: Sets the directory that holds the generated container
-          unit files.
+        description: Sets the directory that holds the generated container unit files.
         default: /etc/containers/systemd
       vllm_container_serving_unit_name:
         type: str
-        description: Sets the name of the service unit that runs the serving
-          container.
+        description: Sets the name of the service unit that runs the serving container.
         default: vllm-qwen4
       vllm_container_serving_container_name:
         type: str
@@ -41,8 +32,7 @@ argument_specs:
         default: vllm-qwen4
       vllm_container_serving_device:
         type: str
-        description: Sets the accelerator device request passed to the container
-          runtime.
+        description: Sets the accelerator device request passed to the container runtime.
         default: nvidia.com/gpu=all
       vllm_container_serving_network:
         type: str
@@ -58,8 +48,7 @@ argument_specs:
         default: 0.0.0.0
       vllm_container_serving_environment:
         type: dict
-        description: Sets the environment variables passed into the serving
-          container.
+        description: Sets the environment variables passed into the serving container.
         default:
           VLLM_USE_RUST_FRONTEND: "1"
           HF_HUB_OFFLINE: "1"
@@ -69,18 +58,16 @@ argument_specs:
         default: on-failure
       vllm_container_serving_restart_sec:
         type: int
-        description: Sets the delay in seconds before the unit is restarted
-          after a failure.
+        description: Sets the delay in seconds before the unit is restarted after a failure.
         default: 20
       vllm_container_serving_timeout_start_sec:
         type: int
-        description: Sets how long the unit may take to start before it
-          counts as failed.
+        description: Sets how long the unit may take to start before it counts as failed.
         default: 1800
       vllm_container_serving_previous_llamacpp_unit:
         type: str
-        description: Names the older serving unit that is stopped and disabled
-          when the new unit becomes active.
+        description: >-
+          Names the older serving unit that is stopped and disabled when the new unit becomes active.
         default: llm-gpu-serving-qwen4-35b-a3b-ud-q6-k-xl.service
       vllm_container_serving_api_port:
         type: int
@@ -90,12 +77,10 @@ argument_specs:
         description: Sets the mount path of the local model cache.
       vllm_container_serving_model_cache_path:
         type: path
-        description: Sets the directory inside the cache mount that holds
-          the model files.
+        description: Sets the directory inside the cache mount that holds the model files.
       vllm_container_serving_apt_keyrings_dir:
         type: path
-        description: Sets the directory that stores the repository signing
-          keyrings.
+        description: Sets the directory that stores the repository signing keyrings.
         default: /etc/apt/keyrings
       vllm_container_serving_toolkit_repo_name:
         type: str
@@ -103,18 +88,15 @@ argument_specs:
         default: nvidia-container-toolkit
       vllm_container_serving_toolkit_repo_uri:
         type: str
-        description: Sets the repository address that provides the container
-          toolkit packages.
+        description: Sets the repository address that provides the container toolkit packages.
         default: https://nvidia.github.io/libnvidia-container/stable/deb/amd64
       vllm_container_serving_toolkit_repo_key_url:
         type: str
-        description: Sets the location of the signing key for the container
-          toolkit repository.
+        description: Sets the location of the signing key for the container toolkit repository.
         default: https://nvidia.github.io/libnvidia-container/gpgkey
       vllm_container_serving_toolkit_keyring_path:
         type: path
-        description: Sets the file path where the repository signing key
-          is stored.
+        description: Sets the file path where the repository signing key is stored.
       vllm_container_serving_cdi_spec_path:
         type: path
         description: Sets the file path of the generated device specification.
@@ -132,15 +114,18 @@ argument_specs:
         default: 5
       vllm_container_serving_health_journal_lines:
         type: int
-        description: Sets how many log lines are read when the readiness
-          check reports a failure.
+        description: Sets how many log lines are read when the readiness check reports a failure.
         default: 80
       vllm_container_serving_health_redact_regex:
         type: str
-        description: Sets the pattern used to hide sensitive values in logged
-          output.
+        description: Sets the pattern used to hide sensitive values in logged output.
+        default: (?i)(bearer\s+|api[-_]?key[=\s:]+|token[=\s:]+|\bhf_|\bsk-)[A-Za-z0-9._~+/=-]+
       vllm_container_serving_profiles_specialized:
         type: dict
-        description: Holds additional profile definitions merged over the
-          built-in ones.
+        description: Holds additional profile definitions merged over the built-in ones.
         default: {}
+      vllm_container_serving_render_only:
+        type: bool
+        description: >-
+          Stops the role after rendering the configuration without applying any change; the role has no default for
+          it.

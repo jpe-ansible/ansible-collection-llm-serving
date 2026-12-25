@@ -3,13 +3,11 @@
 # checks and coerces every value when the role starts.
 argument_specs:
   main:
-    short_description: Install the shared GPU serving userspace, model cache,
-      and monitoring services
+    short_description: Install the shared GPU serving userspace, model cache, and monitoring services
     description: >-
-      Provides the shared userspace, toolkit, model cache, registry, and
-      monitoring pieces used by the serving roles, and validates the inputs
-      those tasks rely on. Set or computed while the play runs, so not checked
-      at the start: nvidia_gpu_guest_uv_environment.
+      Provides the shared userspace, toolkit, model cache, registry, and monitoring pieces used by the serving roles,
+      and validates the inputs those tasks rely on. Set or computed while the play runs, so not checked at the start:
+      nvidia_gpu_guest_uv_environment.
     options:
       nvidia_gpu_guest_user:
         type: str
@@ -33,32 +31,28 @@ argument_specs:
         default: /opt/llm-gpu-serving
       nvidia_gpu_guest_venv:
         type: path
-        description: Directory of the virtual environment used for the serving
-          tools.
+        description: Directory of the virtual environment used for the serving tools.
       nvidia_gpu_guest_python:
         type: str
         description: Version of the interpreter used for the virtual environment.
         default: "3.12"
       nvidia_gpu_guest_uv_bin:
         type: path
-        description: Path of the package installer binary used for environments
-          and tools.
+        description: Path of the package installer binary used for environments and tools.
         default: /usr/local/bin/uv
       nvidia_gpu_guest_uv_version:
         type: str
         description: Version of the package installer to install.
       nvidia_gpu_guest_uv_install_url:
         type: str
-        description: Location of the installer script used to install the
-          package installer.
+        description: Location of the installer script used to install the package installer.
       nvidia_gpu_guest_systemd_dir:
         type: path
         description: Directory that holds the service unit files.
         default: /etc/systemd/system
       nvidia_gpu_guest_unit_prefix:
         type: str
-        description: Prefix used for the names of the generated service
-          units.
+        description: Prefix used for the names of the generated service units.
         default: llm-gpu-serving
       nvidia_gpu_guest_fan_control_enabled:
         type: bool
@@ -66,12 +60,10 @@ argument_specs:
         default: false
       nvidia_gpu_guest_nvml_venv:
         type: path
-        description: Directory of the virtual environment used for the monitoring
-          library.
+        description: Directory of the virtual environment used for the monitoring library.
       nvidia_gpu_guest_nvml_python:
         type: path
-        description: Path of the interpreter used to run the monitoring
-          scripts.
+        description: Path of the interpreter used to run the monitoring scripts.
       nvidia_gpu_guest_fan_control_script_path:
         type: path
         description: Path of the installed fan control script.
@@ -82,8 +74,7 @@ argument_specs:
         default: nvidia-gpu-fan-control.service
       nvidia_gpu_guest_power_limit_w:
         type: int
-        description: Power limit in watts to apply, where zero leaves the
-          driver default unchanged.
+        description: Power limit in watts to apply, where zero leaves the driver default unchanged.
         default: 0
       nvidia_gpu_guest_power_limit_unit_name:
         type: str
@@ -94,8 +85,7 @@ argument_specs:
         description: Version of the monitoring library to install.
       nvidia_gpu_guest_health_retries:
         type: int
-        description: Number of health check attempts before the endpoint
-          counts as failed.
+        description: Number of health check attempts before the endpoint counts as failed.
         default: 180
       nvidia_gpu_guest_health_delay:
         type: int
@@ -103,13 +93,11 @@ argument_specs:
         default: 5
       nvidia_gpu_guest_health_journal_lines:
         type: int
-        description: Number of journal lines shown when the health check
-          fails.
+        description: Number of journal lines shown when the health check fails.
         default: 80
       nvidia_gpu_guest_health_redact_regex:
         type: str
-        description: Pattern used to redact secret shaped values from logged
-          output.
+        description: Pattern used to redact secret shaped values from logged output.
         default: (?i)(bearer\s+|api[-_]?key[=\s:]+|token[=\s:]+|\bhf_|\bsk-)[A-Za-z0-9._~+/=-]+
       nvidia_gpu_guest_model_cache_mount_path:
         type: str
@@ -128,12 +116,10 @@ argument_specs:
         description: Directory used for the package installer download cache.
       nvidia_gpu_guest_uv_python_install_dir:
         type: path
-        description: Directory where the package installer stores managed
-          interpreters.
+        description: Directory where the package installer stores managed interpreters.
       nvidia_gpu_guest_uv_tool_dir:
         type: path
-        description: Directory where the package installer stores managed
-          tools.
+        description: Directory where the package installer stores managed tools.
       nvidia_gpu_guest_uv_tool_bin_dir:
         type: path
         description: Directory that holds the installed tool executables.
@@ -151,16 +137,14 @@ argument_specs:
         description: Port on which the serving endpoint listens.
       nvidia_gpu_guest_cuda_version:
         type: str
-        description: Series of the toolkit installed for runtime kernel
-          compilation.
+        description: Series of the toolkit installed for runtime kernel compilation.
       nvidia_gpu_guest_cuda_home:
         type: path
         description: Directory of the installed toolkit.
       nvidia_gpu_guest_cuda_packages:
         type: list
         elements: str
-        description: Names of the toolkit and build packages installed for
-          runtime compilation.
+        description: Names of the toolkit and build packages installed for runtime compilation.
       nvidia_gpu_guest_registry_dir:
         type: path
         description: Directory that holds the model registry files.
@@ -181,8 +165,7 @@ argument_specs:
         description: Base location of the vendor package repository.
       nvidia_gpu_guest_nvidia_repo_key_url:
         type: str
-        description: Location of the signing key for the vendor package
-          repository.
+        description: Location of the signing key for the vendor package repository.
       nvidia_gpu_guest_engine:
         type: str
         description: Name of the serving engine that owns the active profile.
@@ -197,36 +180,30 @@ argument_specs:
         description: Identifier of the artifact whose cache is synchronised.
       nvidia_gpu_guest_cache_sync_notify_service:
         type: bool
-        description: Whether a service is notified after the cache synchronisation
-          finishes.
+        description: Whether a service is notified after the cache synchronisation finishes.
       nvidia_gpu_guest_dcgm_version:
         type: str
-        description: Version of the datacenter GPU management packages to
-          install.
+        description: Version of the datacenter GPU management packages to install.
       nvidia_gpu_guest_dcgm_exporter_version:
         type: str
         description: Version of the metrics exporter package to install.
       nvidia_gpu_guest_dcgm_exporter_deb12_filename:
         type: str
-        description: File name of the exporter package used when the current
-          distribution ships none.
+        description: File name of the exporter package used when the current distribution ships none.
         default: datacenter-gpu-manager-exporter_4.9.0.8414-1_amd64.deb
       nvidia_gpu_guest_dcgm_exporter_deb12_url:
         type: str
-        description: Location of the exporter package file used when the
-          current distribution ships none.
+        description: Location of the exporter package file used when the current distribution ships none.
       nvidia_gpu_guest_dcgm_exporter_deb12_sha256:
         type: str
-        description: Checksum used to verify the downloaded exporter package
-          file.
+        description: Checksum used to verify the downloaded exporter package file.
       nvidia_gpu_guest_dcgm_packages:
         type: list
         elements: str
         description: Names of the management and exporter packages to install.
       nvidia_gpu_guest_dcgm_core_package:
         type: str
-        description: Name of the pinned core management package that the
-          exporter depends on.
+        description: Name of the pinned core management package that the exporter depends on.
       nvidia_gpu_guest_dcgm_collector_csv_path:
         type: path
         description: Path of the counter definition file used by the exporter.
@@ -237,9 +214,11 @@ argument_specs:
         default: /etc/systemd/system/nvidia-dcgm-exporter.service.d/override.conf
       nvidia_gpu_guest_cache_sync_mode:
         type: str
-        description: Mode used for the cache synchronisation; the role has
-          no default for it.
+        description: Mode used for the cache synchronisation; the role has no default for it.
+      nvidia_gpu_guest_model_store_verify_artifact_ids:
+        type: list
+        elements: str
+        description: Identifiers of the artifacts checked in the model store; the role has no default for it.
       nvidia_gpu_guest_model_store_verify_repo:
         type: str
-        description: Repository checked in the model store; the role has
-          no default for it.
+        description: Repository checked in the model store; the role has no default for it.

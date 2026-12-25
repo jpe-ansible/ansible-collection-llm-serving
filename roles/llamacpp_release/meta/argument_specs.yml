@@ -5,79 +5,64 @@ argument_specs:
   main:
     short_description: Install a pinned llama.cpp release build
     description: >-
-      Downloads a pinned prebuilt llama.cpp release asset, verifies its
-      checksum and unpacks it for the serving roles.
+      Downloads a pinned prebuilt llama.cpp release asset, verifies its checksum and unpacks it for the serving roles.
     options:
       llamacpp_release_version:
         type: str
-        description: Selects the upstream release version that the role
-          treats as current.
+        description: Selects the upstream release version that the role treats as current.
       llamacpp_release_tag:
         type: str
-        description: Selects the release tag whose published assets the
-          role downloads.
+        description: Selects the release tag whose published assets the role downloads.
       llamacpp_release_download_url:
         type: str
-        description: Base download location that the role builds the asset
-          URLs from.
+        description: Base download location that the role builds the asset URLs from.
       llamacpp_release_cpu_asset:
         type: str
         description: File name of the prebuilt asset for the plain CPU build.
       llamacpp_release_cpu_sha256:
         type: str
-        description: Expected checksum used to verify the downloaded plain
-          CPU asset.
+        description: Expected checksum used to verify the downloaded plain CPU asset.
       llamacpp_release_vulkan_asset:
         type: str
         description: File name of the prebuilt asset for the Vulkan build.
       llamacpp_release_vulkan_sha256:
         type: str
-        description: Expected checksum used to verify the downloaded Vulkan
-          asset.
+        description: Expected checksum used to verify the downloaded Vulkan asset.
       llamacpp_release_rocm_asset:
         type: str
         description: File name of the prebuilt asset for the ROCm build.
       llamacpp_release_rocm_sha256:
         type: str
-        description: Expected checksum used to verify the downloaded ROCm
-          asset.
+        description: Expected checksum used to verify the downloaded ROCm asset.
       llamacpp_release_cuda_asset:
         type: str
         description: File name of the prebuilt asset for the CUDA build.
       llamacpp_release_cuda_sha256:
         type: str
-        description: Expected checksum used to verify the downloaded CUDA
-          asset.
+        description: Expected checksum used to verify the downloaded CUDA asset.
       llamacpp_release_cuda_runtime_asset:
         type: str
-        description: File name of the prebuilt asset that carries the CUDA
-          runtime libraries.
+        description: File name of the prebuilt asset that carries the CUDA runtime libraries.
       llamacpp_release_cuda_runtime_sha256:
         type: str
-        description: Expected checksum used to verify the downloaded CUDA
-          runtime asset.
+        description: Expected checksum used to verify the downloaded CUDA runtime asset.
       llamacpp_release_proxy_urls:
         type: list
         elements: str
-        description: List of proxy URLs that the role may use to reach the
-          upstream download location.
+        description: List of proxy URLs that the role may use to reach the upstream download location.
       llamacpp_release_proxy_url:
         type: str
-        description: Single proxy URL that the role exports to the download
-          commands.
+        description: Single proxy URL that the role exports to the download commands.
       llamacpp_release_proxy_environment:
         type: dict
-        description: Environment variables that the role sets for the download
-          commands.
+        description: Environment variables that the role sets for the download commands.
       llamacpp_release_asset_name:
         type: str
-        description: File name of the asset that the role downloads; the
-          role has no default for it.
+        description: File name of the asset that the role downloads; the role has no default for it.
       llamacpp_release_asset_sha256:
         type: str
-        description: Expected checksum used to verify the downloaded asset;
-          the role has no default for it.
+        description: Expected checksum used to verify the downloaded asset; the role has no default for it.
       llamacpp_release_download_path:
         type: path
-        description: Directory path where the role stores the downloaded
-          asset; the role has no default for it.
+        description: >-
+          Directory path where the role stores the downloaded asset; the role has no default for it.
