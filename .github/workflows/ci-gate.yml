@@ -24,9 +24,10 @@ jobs:
       pull-requests: read
     uses: jpe-ansible/.github/.github/workflows/_collection-ci.yml@v0
     with:
+      ansible_core_versions: '["stable-2.21", "stable-2.22"]'
       molecule_enabled: false
       repository_test_command: >-
-        python -m pip install --disable-pip-version-check 'ansible-core>=2.20,<2.21' pytest &&
+        python -m pip install --disable-pip-version-check ansible-core==2.22.1 pytest &&
         python -m pytest -vv
 
   release-checksums:

@@ -6,10 +6,7 @@ argument_specs:
     short_description: Serves large language models on local GPU accelerators
     description: >-
       Installs the serving runtime, renders the service units and health checks for the declared serving profiles, and
-      keeps the selected model artifacts in the local model cache. Not checked at the start, because the value comes
-      from the inventory or the run: llm_gpu_serving_api_port, llm_gpu_serving_co_resident_api_port,
-      llm_gpu_serving_llamacpp_asset_name, llm_gpu_serving_llamacpp_cudart_asset_name, llm_gpu_serving_profiles,
-      llm_gpu_serving_uv_environment, llm_profiles.
+      keeps the selected model artifacts in the local model cache.
     options:
       llm_gpu_serving_user:
         type: str
@@ -96,6 +93,10 @@ argument_specs:
       llm_gpu_serving_uv_tool_bin_dir:
         type: path
         description: Directory that holds the executables of the installed command line tools.
+      llm_gpu_serving_uv_environment:
+        type: dict
+        description: >-
+          Environment variables passed to uv commands when creating environments and installing tools.
       llm_gpu_serving_huggingface_hub_version:
         type: str
         description: Version of the model hub package the role installs.
@@ -106,6 +107,15 @@ argument_specs:
         type: str
         description: Key that selects the shared serving port from the port registry.
         default: llm_fast_api
+      llm_gpu_serving_api_port:
+        type: int
+        description: >-
+          TCP port assigned to primary serving profiles and passed to the vLLM profile lookup; derived from
+          tofu_data.constants.service_ports.
+      llm_gpu_serving_co_resident_api_port:
+        type: int
+        description: >-
+          Default TCP port for co-resident profiles in llm_profiles; derived from llm_gpu_serving_api_port.
       llm_gpu_serving_co_resident_profiles:
         type: list
         elements: str
@@ -161,6 +171,16 @@ argument_specs:
       llm_gpu_serving_hf_bin:
         type: path
         description: Path of the hub command line tool the role runs.
+      llm_gpu_serving_llamacpp_asset_name:
+        type: str
+        description: >-
+          File name of the llama.cpp CUDA release archive downloaded, unpacked, and recorded in the marker file;
+          derived from llamacpp_release_cuda_asset.
+      llm_gpu_serving_llamacpp_cudart_asset_name:
+        type: str
+        description: >-
+          File name of the CUDA runtime archive downloaded and unpacked beside llama.cpp; derived from
+          llamacpp_release_cuda_runtime_asset.
       llm_gpu_serving_llamacpp_install_dir:
         type: path
         description: Directory the llama.cpp release is unpacked into.
@@ -215,6 +235,16 @@ argument_specs:
         type: str
         description: Name of the profile that is served by default.
         default: small
+      llm_profiles:
+        type: dict
+        description: >-
+          Profile definitions feeding llm_gpu_serving_profiles and named by the servable-floor assertion failure
+          message.
+      llm_gpu_serving_profiles:
+        type: dict
+        description: >-
+          Map of serving profiles that the role validates, checks for measured floors, and renders service units for;
+          derived from llm_profiles.
       llm_gpu_serving_profile_overrides:
         type: dict
         description: Per profile settings that replace values of the shared profile definitions.

@@ -8,9 +8,7 @@ argument_specs:
       Installs the pinned Strata source, resolves the registered artifact from the shared registry, verifies the
       trusted read-only model-store mount and the registered GGUF shards, generates the batch, context, and
       speculative configuration, installs and activates the service unit, and verifies the health endpoint and the
-      Prometheus metrics surface. Not checked at the start, because the value comes from the inventory or the run:
-      strata_serving_config_file, strata_serving_data_dir, strata_serving_run_script, strata_serving_source_dir,
-      strata_serving_trusted_repo, strata_serving_unit.
+      Prometheus metrics surface.
     options:
       strata_serving_version:
         type: str
@@ -24,6 +22,10 @@ argument_specs:
         description: >-
           Stable identifier of the model artifact that the role resolves from the shared artifact registry.
         default: flash-next-iq3-s
+      strata_serving_trusted_repo:
+        type: str
+        description: >-
+          Expected repository checked against the resolved artifact repository in strata_serving_artifact.hf_repo.
       strata_serving_model_size:
         type: str
         description: >-
@@ -39,6 +41,15 @@ argument_specs:
         type: int
         description: Number of parallel batch slots that the role configures; the role accepts 1, 4, or 8.
         default: 1
+      strata_serving_source_dir:
+        type: path
+        description: >-
+          Directory where the pinned Strata repository is cloned, ownership is set, setup.sh runs, and the unit
+          working directory points.
+      strata_serving_data_dir:
+        type: path
+        description: >-
+          Data directory passed to setup.sh --data-dir; derived from nvidia_gpu_guest_model_cache_mount_path.
       strata_serving_config_filename:
         type: str
         description: >-
@@ -49,6 +60,18 @@ argument_specs:
         description: >-
           File name of the launch script that the setup script generates inside the source directory.
         default: run-iq3_s.sh
+      strata_serving_config_file:
+        type: path
+        description: >-
+          Path of the generated Strata configuration JSON checked, read, and parsed by the role.
+      strata_serving_run_script:
+        type: path
+        description: >-
+          Launch script path used as ExecStart in the rendered systemd unit template.
+      strata_serving_unit:
+        type: str
+        description: >-
+          Name of the systemd unit file rendered into nvidia_gpu_guest_systemd_dir and restarted by the handler.
       strata_serving_listen_host:
         type: str
         description: Network address that the setup script binds the server to.

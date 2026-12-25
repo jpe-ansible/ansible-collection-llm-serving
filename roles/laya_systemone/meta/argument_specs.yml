@@ -6,11 +6,38 @@ argument_specs:
     short_description: Installs and runs the Laya SystemOne language model service
     description: >-
       Installs the Laya SystemOne service into a dedicated virtual environment, renders its environment file and
-      systemd unit, and can run fine-tuning and held-out evaluation jobs against an object store. Not checked at the
-      start, because the value comes from the inventory or the run: laya_systemone_group,
-      laya_systemone_heldout_error_path, laya_systemone_install_dir, laya_systemone_python,
-      laya_systemone_systemd_dir, laya_systemone_unit_path, laya_systemone_user, laya_systemone_venv.
+      systemd unit, and can run fine-tuning and held-out evaluation jobs against an object store.
     options:
+      laya_systemone_user:
+        type: str
+        description: >-
+          Service account that runs virtual environment setup, fine-tuning jobs, and held-out evaluation tasks;
+          derived from nvidia_gpu_guest_user.
+      laya_systemone_group:
+        type: str
+        description: >-
+          Service group used for file ownership and fine-tuning job group identity; derived from
+          nvidia_gpu_guest_group.
+      laya_systemone_install_dir:
+        type: path
+        description: >-
+          Base directory that holds the service virtual environment; derived from nvidia_gpu_guest_install_dir.
+      laya_systemone_venv:
+        type: path
+        description: >-
+          Virtual environment directory that the role creates and runs the training and evaluation executables from.
+      laya_systemone_python:
+        type: str
+        description: >-
+          Python version passed when creating the service virtual environment; derived from nvidia_gpu_guest_python.
+      laya_systemone_systemd_dir:
+        type: path
+        description: >-
+          Directory that holds the systemd unit file path; derived from nvidia_gpu_guest_systemd_dir.
+      laya_systemone_unit_path:
+        type: path
+        description: >-
+          Destination path of the rendered systemd unit file, also inspected during fine-tuning promotion and restore.
       laya_systemone_env_dir:
         type: path
         description: Directory that holds the environment file of the service.
@@ -330,6 +357,11 @@ argument_specs:
       laya_systemone_heldout_script_path:
         type: path
         description: Path of the evaluation script the role runs.
+      laya_systemone_heldout_error_path:
+        type: path
+        description: >-
+          Error sidecar file removed before held-out evaluation and read on failure; derived from
+          laya_systemone_heldout_result_path, which the evaluation tasks set.
       laya_systemone_render_only:
         type: bool
         description: >-

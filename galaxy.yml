@@ -15,6 +15,8 @@ tags:
   - ansible
   - infrastructure
 repository: https://github.com/jpe-ansible/ansible-collection-llm-serving
+documentation: https://github.com/jpe-ansible/ansible-collection-llm-serving
+homepage: https://github.com/jpe-ansible/ansible-collection-llm-serving
 issues: https://github.com/jpe-ansible/ansible-collection-llm-serving/issues
 build_ignore:
   - "*.tar.gz"

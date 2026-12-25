@@ -6,10 +6,7 @@ argument_specs:
     short_description: Configure a container based model serving workload
     description: >-
       Renders and manages a container based inference serving workload, covering the container image, the generated
-      service unit, accelerator device access, model cache locations, and the readiness check. Not checked at the
-      start, because the value comes from the inventory or the run: vllm_container_serving_active_profile,
-      vllm_container_serving_model_subdirectory, vllm_container_serving_profiles,
-      vllm_container_serving_profiles_core.
+      service unit, accelerator device access, model cache locations, and the readiness check.
     options:
       vllm_container_serving_engine:
         type: str
@@ -77,6 +74,11 @@ argument_specs:
       vllm_container_serving_model_cache_path:
         type: path
         description: Sets the directory inside the cache mount that holds the model files.
+      vllm_container_serving_model_subdirectory:
+        type: str
+        description: >-
+          Subdirectory under the local model cache used in vllm_container_serving_profiles_core; derived from
+          nvidia_gpu_guest_registry_by_profile.
       vllm_container_serving_apt_keyrings_dir:
         type: path
         description: Sets the directory that stores the repository signing keyrings.
@@ -119,10 +121,23 @@ argument_specs:
         type: str
         description: Sets the pattern used to hide sensitive values in logged output.
         default: (?i)(bearer\s+|api[-_]?key[=\s:]+|token[=\s:]+|\bhf_|\bsk-)[A-Za-z0-9._~+/=-]+
+      vllm_container_serving_active_profile:
+        type: str
+        description: >-
+          Name of the profile validated, activated, and passed to declared metrics; derived from llm_active_profile
+          or llm_gpu_active_profiles_by_engine.
+      vllm_container_serving_profiles_core:
+        type: dict
+        description: >-
+          Built-in container serving profile definitions merged with vllm_container_serving_profiles_specialized.
       vllm_container_serving_profiles_specialized:
         type: dict
         description: Holds additional profile definitions merged over the built-in ones.
         default: {}
+      vllm_container_serving_profiles:
+        type: dict
+        description: >-
+          Complete map of container serving profiles validated, activated, and passed to declared metrics.
       vllm_container_serving_render_only:
         type: bool
         description: >-
