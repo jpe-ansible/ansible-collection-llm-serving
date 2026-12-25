@@ -1,0 +1,150 @@
+---
+# Argument spec for the llm_model_trial role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Trial a candidate language model against the running
+      baseline
+    description: >-
+      Runs a controlled trial of a candidate model, compares the outcome
+      with the baseline profile, and records the artifacts, health checks
+      and journal evidence gathered during the run.
+    options:
+      llm_model_trial_requested_engine:
+        type: str
+        description: Inference engine requested for the trial, or automatic
+          when the role decides.
+      llm_model_trial_requested_context:
+        type: raw
+        description: Context length requested for the trial.
+      llm_model_trial_requested_slots:
+        type: raw
+        description: Number of parallel slots requested for the trial.
+      llm_model_trial_artifact_dir:
+        type: path
+        description: Directory in which the role writes the artifacts of
+          a trial.
+        default: /tmp/llm-model-trials
+      llm_model_trial_lock_path:
+        type: path
+        description: File used as the lock that keeps two trials from running
+          at the same time.
+        default: /run/lock/llm-model-trial-6000.lock
+      llm_model_trial_lock_timeout_seconds:
+        type: int
+        description: Number of seconds the role waits to acquire the trial
+          lock.
+        default: 7200
+      llm_model_trial_health_retries:
+        type: int
+        description: Number of health probes the role performs before it
+          gives up on the trial endpoint.
+        default: 180
+      llm_model_trial_health_delay:
+        type: int
+        description: Number of seconds the role waits between two health
+          probes.
+        default: 5
+      llm_model_trial_journal_max_lines:
+        type: int
+        description: Maximum number of journal lines the role collects for
+          a trial.
+        default: 5000
+      llm_model_trial_redact_regex:
+        type: str
+        description: Pattern the role uses to mask credentials in the text
+          it records.
+        default: (?i)(bearer\s+|api[-_]?key[=\s:]+|token[=\s:]+|\bhf_|\bsk-)[A-Za-z0-9._~+/=-]+
+      llm_model_trial_policy:
+        type: dict
+        description: >-
+          Explicit policy listing the models the role may trial, which takes
+          precedence over the installed collection policy.
+        default: {}
+      llm_model_trial_policy_root:
+        type: str
+        description: Root of the collection layout that holds the model
+          dossiers.
+        default: ""
+      llm_model_trial_container_image:
+        type: str
+        description: Digest-pinned container image used to run the candidate,
+          or empty to use the single-host flow.
+      llm_model_trial_container_env:
+        type: dict
+        no_log: true
+        description: Environment variables passed to the container that
+          runs the candidate.
+        default: {}
+      llm_model_trial_container_args:
+        type: list
+        elements: str
+        description: Extra arguments appended to the container serve command
+          after the model directory.
+        default: []
+      llm_model_trial_target_group:
+        type: str
+        description: Inventory group or single host that runs the candidate,
+          defaulting to the baseline group.
+      llm_model_trial_window_minutes:
+        type: int
+        description: Number of minutes after which the baseline timer restarts
+          the baseline once it has stopped.
+        default: 60
+      llm_model_trial_fallback_probe_url:
+        type: str
+        description: >-
+          Fallback endpoint probed for a successful response before the
+          baseline stops, or empty to skip the probe.
+        default: ""
+      llm_model_trial_trusted_authors:
+        type: list
+        elements: str
+        description: Model authors whose models the role accepts without
+          further review.
+        default:
+          - nvidia
+          - unsloth
+          - bartowski
+          - ista-daslab
+          - mlx-community
+          - lmstudio-community
+      llm_model_trial_minimum_likes:
+        type: int
+        description: Minimum number of likes a model needs to be considered.
+        default: 100
+      llm_model_trial_minimum_downloads:
+        type: int
+        description: Minimum number of downloads a model needs to be considered.
+        default: 10000
+      llm_model_trial_gguf_minimum_bits:
+        type: int
+        description: Minimum quantization bit width accepted for a GGUF
+          model.
+        default: 3
+      llm_model_trial_engine_rules_version:
+        type: int
+        description: Version marker of the engine rule set used by the role.
+      llm_model_trial_host:
+        type: str
+        description: Host on which the trial endpoint is reached.
+        default: "6000"
+      llm_model_trial_inventory_group:
+        type: str
+        description: Inventory group that holds the machines used for the
+          trial.
+        default: llm_gpu_group
+      llm_model_trial_port:
+        type: int
+        description: Port on which the trial endpoint listens.
+        default: 10435
+      llm_model_trial_engine_rules:
+        type: list
+        elements: dict
+        description: Rules that map a model format, quantization and architecture
+          to an engine and its settings.
+      llm_model_trial_require_restore_verification:
+        type: bool
+        description: >-
+          Whether the role has to verify that the baseline was restored
+          after the trial; the role has no default for it.

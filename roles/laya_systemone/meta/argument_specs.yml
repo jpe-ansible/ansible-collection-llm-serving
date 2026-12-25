@@ -1,0 +1,357 @@
+---
+# Argument spec for the laya_systemone role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Installs and runs the Laya SystemOne language model
+      service
+    description: >-
+      Installs the Laya SystemOne service into a dedicated virtual environment,
+      renders its environment file and systemd unit, and can run fine-tuning
+      and held-out evaluation jobs against an object store. Set or computed
+      while the play runs, so not checked at the start: laya_systemone_group,
+      laya_systemone_heldout_error_path, laya_systemone_install_dir, laya_systemone_python,
+      laya_systemone_systemd_dir, laya_systemone_unit_path, laya_systemone_user,
+      laya_systemone_venv.
+    options:
+      laya_systemone_env_dir:
+        type: path
+        description: Directory that holds the environment file of the service.
+        default: /etc/laya-systemone
+      laya_systemone_env_file:
+        type: path
+        description: Full path of the environment file read by the service.
+      laya_systemone_listen_host:
+        type: str
+        description: Address the service binds to.
+        default: 0.0.0.0
+      laya_systemone_port:
+        type: int
+        description: Port the service listens on.
+        default: 8000
+      laya_systemone_revision:
+        type: str
+        description: Source revision the role checks out and builds.
+        default: 55cf4c4ebb4ebe31b2550e8bdf3bd21b99753851
+      laya_systemone_max_loaded:
+        type: int
+        description: Number of models the service keeps loaded at the same
+          time.
+        default: 1
+      laya_systemone_max_token_budget:
+        type: int
+        description: Maximum number of tokens the service handles per request.
+        default: 512
+      laya_systemone_health_budget_seconds:
+        type: int
+        description: Total wall-clock budget the role allows for the health
+          check.
+        default: 180
+      laya_systemone_health_retries:
+        type: int
+        description: Number of health check attempts derived from the budget,
+          the timeout and the delay.
+      laya_systemone_health_delay:
+        type: int
+        description: Seconds the role waits between two health check attempts.
+        default: 5
+      laya_systemone_health_timeout_seconds:
+        type: int
+        description: Seconds a single health check request may take.
+        default: 15
+      laya_systemone_health_task_timeout_seconds:
+        type: int
+        description: Seconds the health check task may run before it is
+          stopped.
+        default: 30
+      laya_systemone_env_file_timeout_seconds:
+        type: int
+        description: Seconds the task that writes the environment file may
+          run.
+        default: 35
+      laya_systemone_api_key:
+        type: str
+        no_log: true
+        description: Key the service uses for its own requests.
+      laya_systemone_rustfs_request_timeout_seconds:
+        type: int
+        description: Seconds a single object store request may take.
+        default: 30
+      laya_systemone_rustfs_awscli_install_timeout_seconds:
+        type: int
+        description: Seconds the object store command line tool installation
+          may take.
+        default: 60
+      laya_systemone_version:
+        type: str
+        description: Version of the service package the role installs.
+      laya_systemone_torch_backends:
+        type: list
+        elements: dict
+        description: Torch backends the role can choose from, newest first,
+          with the driver each one needs.
+      laya_systemone_torch_backend:
+        type: str
+        description: Torch backend the role selects for the driver it finds.
+      laya_systemone_finetune_enabled:
+        type: bool
+        description: Turns the fine-tuning workflow on.
+        default: false
+      laya_systemone_finetune_action:
+        type: str
+        description: Fine-tuning step the role performs, empty when fine-tuning
+          is off.
+        default: ""
+      laya_systemone_finetune_unit:
+        type: str
+        description: Name of the transient systemd unit that runs the fine-tuning
+          job.
+        default: laya-finetune.service
+      laya_systemone_finetune_dispatch_state_path:
+        type: path
+        description: File that records the state of a dispatched fine-tuning
+          job.
+      laya_systemone_finetune_dispatch_lock_path:
+        type: path
+        description: Lock file that keeps two fine-tuning dispatches from
+          overlapping.
+      laya_systemone_finetune_device:
+        type: str
+        description: Device the training runs on.
+        default: cuda
+      laya_systemone_finetune_gpu_peer_host:
+        type: str
+        description: Inventory host of the guest that shares the GPU with
+          this one.
+        default: ""
+      laya_systemone_finetune_gpu_peer_unit:
+        type: str
+        description: Systemd unit stopped on the peer while training runs.
+        default: ""
+      laya_systemone_finetune_gpu_peer_health_url:
+        type: str
+        description: Health endpoint probed on the peer after it is restarted.
+        default: ""
+      laya_systemone_finetune_train_timeout_seconds:
+        type: int
+        description: Seconds the training run may take before it is stopped.
+        default: 2700
+      laya_systemone_finetune_base_download_timeout_seconds:
+        type: int
+        description: Seconds the base model download may take.
+        default: 420
+      laya_systemone_finetune_dataset_download_timeout_seconds:
+        type: int
+        description: Seconds the dataset download may take.
+        default: 30
+      laya_systemone_finetune_health_retries:
+        type: int
+        description: Number of health check attempts made after training.
+        default: 20
+      laya_systemone_finetune_health_delay_seconds:
+        type: int
+        description: Seconds between two health check attempts after training.
+        default: 2
+      laya_systemone_finetune_health_timeout_seconds:
+        type: int
+        description: Seconds a single health check request may take after
+          training.
+        default: 5
+      laya_systemone_finetune_name:
+        type: str
+        description: Name of the fine-tuned model.
+        default: ""
+      laya_systemone_finetune_bucket:
+        type: str
+        description: Object store bucket the fine-tuning data is read from
+          and written to.
+        default: system1
+      laya_systemone_finetune_bao_kv_path:
+        type: str
+        description: Secret store path the object store credentials are
+          read from.
+        default: rustfs/system1/ro
+      laya_systemone_finetune_train_key:
+        type: str
+        description: Object store key of the training file.
+        default: ""
+      laya_systemone_finetune_train_sha256:
+        type: str
+        description: Expected checksum of the training file.
+      laya_systemone_finetune_eval_key:
+        type: str
+        description: Object store key of the validation file.
+        default: ""
+      laya_systemone_finetune_eval_sha256:
+        type: str
+        description: Expected checksum of the validation file.
+      laya_systemone_finetune_base:
+        type: str
+        description: Base model the fine-tuning starts from.
+        default: convaiinnovations/laya
+      laya_systemone_finetune_base_revision:
+        type: str
+        description: Revision of the base model that is downloaded and verified.
+        default: 55cf4c4ebb4ebe31b2550e8bdf3bd21b99753851
+      laya_systemone_finetune_base_path:
+        type: path
+        description: Directory the base model files are stored in.
+      laya_systemone_finetune_base_sha256:
+        type: list
+        elements: dict
+        description: Checksums of the base model files that are verified
+          before training.
+      laya_systemone_finetune_text_column:
+        type: str
+        description: Column of the training file that holds the text.
+        default: text
+      laya_systemone_finetune_label_column:
+        type: str
+        description: Column of the training file that holds the label.
+        default: label
+      laya_systemone_finetune_epochs:
+        type: int
+        description: Number of training epochs.
+        default: 4
+      laya_systemone_finetune_target_error:
+        type: float
+        description: Training error the run aims to reach.
+        default: 0.1
+      laya_systemone_finetune_seed:
+        type: int
+        description: Random seed used for training.
+        default: 0
+      laya_systemone_finetune_root:
+        type: path
+        description: Directory that holds the fine-tuning data and models.
+        default: /var/lib/laya-systemone
+      laya_systemone_finetune_model_dir:
+        type: path
+        description: Directory the fine-tuned model is written to.
+      laya_systemone_finetune_staging_dir:
+        type: path
+        description: Directory the fine-tuned model is staged in before
+          it is promoted.
+      laya_systemone_finetune_dataset_dir:
+        type: path
+        description: Directory the downloaded datasets are stored in.
+      laya_systemone_finetune_train_path:
+        type: path
+        description: Local path of the training file.
+      laya_systemone_finetune_eval_path:
+        type: path
+        description: Local path of the validation file.
+      laya_systemone_finetune_bao_addr:
+        type: str
+        description: Address of the secret store the object store credentials
+          are read from.
+      laya_systemone_finetune_bao_role_id:
+        type: str
+        no_log: true
+        description: AppRole identity used to read the secret store.
+      laya_systemone_finetune_bao_secret_id:
+        type: str
+        no_log: true
+        description: AppRole secret used to read the secret store.
+      laya_systemone_finetune_bao_validate_certs:
+        type: bool
+        description: Whether the certificate of the secret store is verified.
+        default: true
+      laya_systemone_finetune_bao_kv_mount:
+        type: str
+        description: Secret store mount the credentials are read from.
+        default: secret
+      laya_systemone_heldout_key:
+        type: str
+        description: Object store key of the held-out evaluation file.
+        default: ""
+      laya_systemone_heldout_sha256:
+        type: str
+        description: Expected checksum of the held-out evaluation file.
+      laya_systemone_heldout_models:
+        type: list
+        elements: str
+        description: Models the held-out evaluation runs against.
+      laya_systemone_heldout_path:
+        type: path
+        description: Local path of the held-out evaluation file.
+      laya_systemone_heldout_results_dir:
+        type: path
+        description: Directory the evaluation results are written to.
+      laya_systemone_heldout_results_prefix:
+        type: str
+        description: Object store prefix the evaluation results are uploaded
+          under.
+        default: eval/heldout
+      laya_systemone_heldout_results_bao_kv_path:
+        type: str
+        description: Secret store path the upload credentials are read from.
+        default: rustfs/system1/rw
+      laya_systemone_heldout_batch_size:
+        type: int
+        description: Number of requests sent per batch during the evaluation.
+        default: 16
+      laya_systemone_heldout_request_timeout_seconds:
+        type: int
+        description: Seconds a single evaluation request may take.
+        default: 60
+      laya_systemone_heldout_total_budget_seconds:
+        type: int
+        description: Total wall-clock budget of the evaluation component.
+        default: 540
+      laya_systemone_heldout_module_timeout_seconds:
+        type: int
+        description: Seconds the evaluation module setup may take.
+        default: 67
+      laya_systemone_heldout_command_timeout_seconds:
+        type: int
+        description: Seconds a single evaluation command may take.
+        default: 30
+      laya_systemone_heldout_network_timeout_seconds:
+        type: int
+        description: Seconds the evaluation network calls may take.
+        default: 60
+      laya_systemone_heldout_rustfs_request_timeout_seconds:
+        type: int
+        description: Seconds a single object store request during the evaluation
+          may take.
+        default: 30
+      laya_systemone_heldout_awscli_install_timeout_seconds:
+        type: int
+        description: Seconds the object store command line tool installation
+          during the evaluation may take.
+        default: 60
+      laya_systemone_heldout_run_budget_seconds:
+        type: int
+        description: Total wall-clock budget of the evaluation run.
+        default: 365
+      laya_systemone_heldout_run_timeout_seconds:
+        type: int
+        description: Seconds the evaluation run may take before it is stopped.
+        default: 360
+      laya_systemone_heldout_run_poll_seconds:
+        type: int
+        description: Seconds between two polls of the evaluation run.
+        default: 5
+      laya_systemone_heldout_health_retries:
+        type: int
+        description: Number of health check attempts made during the evaluation.
+        default: 2
+      laya_systemone_heldout_health_delay_seconds:
+        type: int
+        description: Seconds between two health check attempts during the
+          evaluation.
+        default: 1
+      laya_systemone_heldout_health_timeout_seconds:
+        type: int
+        description: Seconds a single health check request may take during
+          the evaluation.
+        default: 30
+      laya_systemone_heldout_script_path:
+        type: path
+        description: Path of the evaluation script the role runs.
+      laya_systemone_render_only:
+        type: bool
+        description: >-
+          Whether the role only renders its files without applying the changes;
+          the role has no default for it.

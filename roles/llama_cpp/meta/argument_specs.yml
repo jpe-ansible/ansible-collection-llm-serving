@@ -1,0 +1,152 @@
+---
+# Argument spec for the llama_cpp role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Installs and runs the llama.cpp server as a systemd
+      service
+    description: >-
+      Deploys a prebuilt llama.cpp release, renders the model preset configuration
+      for the declared models, and runs the OpenAI-compatible server as
+      a systemd service in router mode. Set or computed while the play runs,
+      so not checked at the start: llama_cpp_llamacpp_asset_name, llama_cpp_llamacpp_asset_sha256,
+      llama_cpp_models.
+    options:
+      llama_cpp_user:
+        type: str
+        description: Name of the account that runs the server service.
+        default: llama-cpp
+      llama_cpp_group:
+        type: str
+        description: Name of the group that runs the server service.
+        default: llama-cpp
+      llama_cpp_install_dir:
+        type: path
+        description: Directory the release binary and its bundled libraries
+          are installed into.
+        default: /opt/llama-cpp
+      llama_cpp_server_bin:
+        type: path
+        description: Path of the server binary the service starts.
+      llama_cpp_data_dir:
+        type: path
+        description: Directory holding the persistent data of the role.
+        default: /var/lib/llama-cpp
+      llama_cpp_models_dir:
+        type: path
+        description: Directory of the read-only shared model storage the
+          served models are loaded from.
+      llama_cpp_config_dir:
+        type: path
+        description: Directory holding the rendered model preset configuration.
+        default: /etc/llama-cpp
+      llama_cpp_config_file:
+        type: path
+        description: Path of the rendered model preset configuration file.
+      llama_cpp_gpu_backend:
+        type: str
+        description: Selects which prebuilt backend build of the release
+          is deployed.
+        default: rocm
+      llama_cpp_gpu:
+        type: bool
+        description: States whether the selected backend uses a GPU.
+      llama_cpp_hsa_override_gfx_version:
+        type: str
+        description: Graphics architecture override passed to the server
+          for the ROCm backend.
+      llama_cpp_ngl:
+        type: int
+        description: Number of model layers offloaded to the GPU.
+      llama_cpp_ctx_size:
+        type: int
+        description: Size of the context window the server allocates.
+      llama_cpp_gpu_device_nodes:
+        type: list
+        elements: str
+        description: Device nodes the service user is granted access to.
+      llama_cpp_rocm_packages:
+        type: list
+        elements: str
+        description: Packages installed to provide the ROCm runtime for
+          the ROCm backend.
+        default: []
+      llama_cpp_vulkan_packages:
+        type: list
+        elements: str
+        description: Packages installed to provide the Vulkan loader and
+          driver interface for the Vulkan backend.
+        default:
+          - libvulkan1
+          - vulkan-tools
+      llama_cpp_llamacpp_asset_marker:
+        type: path
+        description: File recording that the release archive has already
+          been installed.
+      llama_cpp_api_port:
+        type: int
+        description: Port the OpenAI-compatible endpoint listens on.
+      llama_cpp_retired_units:
+        type: list
+        elements: str
+        description: Service units stopped and removed before the server
+          starts.
+        default: []
+      llama_cpp_models_max:
+        type: int
+        description: Maximum number of models the server keeps loaded at
+          once.
+        default: 1
+      llama_cpp_residency_retries:
+        type: int
+        description: Number of times the model residency check is retried.
+        default: 24
+      llama_cpp_residency_delay_seconds:
+        type: int
+        description: Seconds waited between model residency check retries.
+        default: 5
+      llama_cpp_catalog_lookup_names:
+        type: list
+        elements: str
+        description: Catalog names the served models take their repository
+          and file names from.
+      llama_cpp_max_param_billions:
+        type: int
+        description: Largest model parameter count the role accepts.
+        default: 14
+      llama_cpp_service_enabled:
+        type: bool
+        description: Whether the server service is enabled at boot.
+        default: true
+      llama_cpp_cache_reuse:
+        type: int
+        description: Minimum prompt prefix size in tokens that cache reuse
+          applies to.
+        default: 256
+      llama_cpp_cache_ram:
+        type: str
+        description: Amount of memory reserved for cached model state, left
+          unset to render no flag.
+        default: null
+      llama_cpp_cache_idle_slots:
+        type: bool
+        description: Whether idle server slots release their cached state.
+        default: false
+      llama_cpp_spec_draft_n_max_default:
+        type: int
+        description: Default maximum number of tokens a draft model proposes
+          per step.
+        default: 16
+      llama_cpp_spec_draft_n_min_default:
+        type: int
+        description: Default minimum number of tokens a draft model proposes
+          per step.
+        default: 5
+      llama_cpp_parallel:
+        type: int
+        description: Number of request slots the server handles at once;
+          the role has no default for it.
+      llama_cpp_registry_tier:
+        type: str
+        description: Tier of the model registry the role reads its serving
+          facts from; the role has no default for it.
