@@ -6,8 +6,9 @@ argument_specs:
     short_description: Installs and runs the llama.cpp server as a systemd service
     description: >-
       Deploys a prebuilt llama.cpp release, renders the model preset configuration for the declared models, and runs
-      the OpenAI-compatible server as a systemd service in router mode. Set or computed while the play runs, so not
-      checked at the start: llama_cpp_llamacpp_asset_name, llama_cpp_llamacpp_asset_sha256, llama_cpp_models.
+      the OpenAI-compatible server as a systemd service in router mode. Not checked at the start, because the value
+      comes from the inventory or the run: llama_cpp_llamacpp_asset_name, llama_cpp_llamacpp_asset_sha256,
+      llama_cpp_models.
     options:
       llama_cpp_user:
         type: str
@@ -97,14 +98,15 @@ argument_specs:
       llama_cpp_catalog_lookup_names:
         type: list
         elements: str
-        description: Catalog names the served models take their repository and file names from.
+        description: Model names that must exist in the shared catalog.
       llama_cpp_max_param_billions:
         type: int
-        description: Largest model parameter count the role accepts.
+        description: >-
+          Largest parameter count in billions a served model may have; hosts of llm_fast_group always stay below 14.
         default: 14
       llama_cpp_service_enabled:
         type: bool
-        description: Whether the server service is enabled at boot.
+        description: Whether the server service runs and starts at boot; false stops it and skips the checks.
         default: true
       llama_cpp_cache_reuse:
         type: int
@@ -118,18 +120,10 @@ argument_specs:
         type: bool
         description: Whether idle server slots release their cached state.
         default: false
-      llama_cpp_spec_draft_n_max_default:
-        type: int
-        description: Default maximum number of tokens a draft model proposes per step.
-        default: 16
-      llama_cpp_spec_draft_n_min_default:
-        type: int
-        description: Default minimum number of tokens a draft model proposes per step.
-        default: 5
       llama_cpp_parallel:
         type: int
         description: Number of request slots the server handles at once; the role has no default for it.
       llama_cpp_registry_tier:
         type: str
         description: >-
-          Tier of the model registry the role reads its serving facts from; the role has no default for it.
+          Tier of the model registry whose model names must match llama_cpp_models; the role has no default for it.
