@@ -6,8 +6,8 @@ argument_specs:
     short_description: Install the shared GPU serving userspace, model cache, and monitoring services
     description: >-
       Provides the shared userspace, toolkit, model cache, registry, and monitoring pieces used by the serving roles,
-      and validates the inputs those tasks rely on. Set or computed while the play runs, so not checked at the start:
-      nvidia_gpu_guest_uv_environment.
+      and validates the inputs those tasks rely on. Not checked at the start, because the value comes from the
+      inventory or the run: nvidia_gpu_guest_uv_environment.
     options:
       nvidia_gpu_guest_user:
         type: str
@@ -203,7 +203,7 @@ argument_specs:
         description: Names of the management and exporter packages to install.
       nvidia_gpu_guest_dcgm_core_package:
         type: str
-        description: Name of the pinned core management package that the exporter depends on.
+        description: Name and version of the core management package that the exporter depends on.
       nvidia_gpu_guest_dcgm_collector_csv_path:
         type: path
         description: Path of the counter definition file used by the exporter.
@@ -214,11 +214,11 @@ argument_specs:
         default: /etc/systemd/system/nvidia-dcgm-exporter.service.d/override.conf
       nvidia_gpu_guest_cache_sync_mode:
         type: str
-        description: Mode used for the cache synchronisation; the role has no default for it.
+        description: Mode used for the cache synchronisation; pull when unset.
       nvidia_gpu_guest_model_store_verify_artifact_ids:
         type: list
         elements: str
-        description: Identifiers of the artifacts checked in the model store; the role has no default for it.
+        description: Identifiers of the artifacts checked in the model store; optional.
       nvidia_gpu_guest_model_store_verify_repo:
         type: str
         description: Repository checked in the model store; the role has no default for it.

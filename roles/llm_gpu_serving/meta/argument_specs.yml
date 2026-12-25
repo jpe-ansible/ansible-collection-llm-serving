@@ -6,8 +6,8 @@ argument_specs:
     short_description: Serves large language models on local GPU accelerators
     description: >-
       Installs the serving runtime, renders the service units and health checks for the declared serving profiles, and
-      keeps the selected model artifacts in the local model cache. Set or computed while the play runs, so not checked
-      at the start: llm_gpu_serving_api_port, llm_gpu_serving_co_resident_api_port,
+      keeps the selected model artifacts in the local model cache. Not checked at the start, because the value comes
+      from the inventory or the run: llm_gpu_serving_api_port, llm_gpu_serving_co_resident_api_port,
       llm_gpu_serving_llamacpp_asset_name, llm_gpu_serving_llamacpp_cudart_asset_name, llm_gpu_serving_profiles,
       llm_gpu_serving_uv_environment, llm_profiles.
     options:
@@ -225,25 +225,25 @@ argument_specs:
         default: {}
       llm_gpu_serving_cache_sync_mode:
         type: str
-        description: Way the cache synchronisation moves model files; the role has no default for it.
+        description: Way the cache synchronisation moves model files; pull when unset.
       llm_gpu_serving_host_audio_cpp_bin:
         type: path
         description: Path of the audio server executable the service runs; the role has no default for it.
       llm_gpu_serving_host_audio_cpp_config_file:
         type: path
-        description: Configuration file the audio service renders; the role has no default for it.
+        description: Configuration file the audio service reads; the role has no default for it.
       llm_gpu_serving_host_bind_host:
         type: str
         description: Address the serving services bind to; the role has no default for it.
       llm_gpu_serving_host_contract_enabled:
         type: bool
-        description: Whether the service contract is applied; the role has no default for it.
+        description: Whether the service contract is applied; optional.
       llm_gpu_serving_host_contract_scope:
         type: str
-        description: Scope the service contract applies to; the role has no default for it.
+        description: Scope the service contract applies to; primary when unset.
       llm_gpu_serving_host_contract_state:
         type: str
-        description: State the service contract sets the unit to; the role has no default for it.
+        description: State the service contract sets the unit to; optional.
       llm_gpu_serving_host_contract_unit_dir:
         type: path
         description: Directory that holds the service units of the contract; the role has no default for it.
@@ -252,11 +252,10 @@ argument_specs:
         description: Path of the service unit the contract manages; the role has no default for it.
       llm_gpu_serving_host_contract_vars_path:
         type: path
-        description: Path of the variable file the service contract reads; the role has no default for it.
+        description: File the role writes the service contract to; the role has no default for it.
       llm_gpu_serving_host_hf_home_override:
         type: path
-        description: >-
-          Directory that replaces the hub cache location for the services; the role has no default for it.
+        description: Directory that replaces the hub cache location for the services; optional.
       llm_gpu_serving_host_llamacpp_bin:
         type: path
         description: Path of the llama.cpp server executable the service runs; the role has no default for it.
@@ -271,11 +270,11 @@ argument_specs:
         description: Directory the serving service starts in; the role has no default for it.
       llm_gpu_serving_listen_host:
         type: str
-        description: Address the serving services listen on; the role has no default for it.
+        description: >-
+          Address the serving services listen on instead of the default address of the host; optional.
       llm_gpu_serving_paused:
         type: bool
-        description: Whether the role leaves the serving services untouched; the role has no default for it.
+        description: Whether the role stops the serving services instead of starting them; false when unset.
       llm_gpu_serving_render_only:
         type: bool
-        description: >-
-          Whether the role only renders configuration without changing services; the role has no default for it.
+        description: Whether the role only renders configuration without changing services; false when unset.

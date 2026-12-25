@@ -6,8 +6,8 @@ argument_specs:
     short_description: Configure a container based model serving workload
     description: >-
       Renders and manages a container based inference serving workload, covering the container image, the generated
-      service unit, accelerator device access, model cache locations, and the readiness check. Set or computed while
-      the play runs, so not checked at the start: vllm_container_serving_active_profile,
+      service unit, accelerator device access, model cache locations, and the readiness check. Not checked at the
+      start, because the value comes from the inventory or the run: vllm_container_serving_active_profile,
       vllm_container_serving_model_subdirectory, vllm_container_serving_profiles,
       vllm_container_serving_profiles_core.
     options:
@@ -66,8 +66,7 @@ argument_specs:
         default: 1800
       vllm_container_serving_previous_llamacpp_unit:
         type: str
-        description: >-
-          Names the older serving unit that is stopped and disabled when the new unit becomes active.
+        description: Older serving unit that is stopped and disabled before the new unit starts.
         default: llm-gpu-serving-qwen4-35b-a3b-ud-q6-k-xl.service
       vllm_container_serving_api_port:
         type: int
@@ -127,5 +126,5 @@ argument_specs:
       vllm_container_serving_render_only:
         type: bool
         description: >-
-          Stops the role after rendering the configuration without applying any change; the role has no default for
-          it.
+          Whether the role leaves out the service changes; the container engine and the driver files are still
+          installed; false when unset.

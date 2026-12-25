@@ -6,10 +6,10 @@ argument_specs:
     short_description: Installs and runs the Laya SystemOne language model service
     description: >-
       Installs the Laya SystemOne service into a dedicated virtual environment, renders its environment file and
-      systemd unit, and can run fine-tuning and held-out evaluation jobs against an object store. Set or computed
-      while the play runs, so not checked at the start: laya_systemone_group, laya_systemone_heldout_error_path,
-      laya_systemone_install_dir, laya_systemone_python, laya_systemone_systemd_dir, laya_systemone_unit_path,
-      laya_systemone_user, laya_systemone_venv.
+      systemd unit, and can run fine-tuning and held-out evaluation jobs against an object store. Not checked at the
+      start, because the value comes from the inventory or the run: laya_systemone_group,
+      laya_systemone_heldout_error_path, laya_systemone_install_dir, laya_systemone_python,
+      laya_systemone_systemd_dir, laya_systemone_unit_path, laya_systemone_user, laya_systemone_venv.
     options:
       laya_systemone_env_dir:
         type: path
@@ -28,7 +28,8 @@ argument_specs:
         default: 8000
       laya_systemone_revision:
         type: str
-        description: Source revision the role checks out and builds.
+        description: >-
+          Source revision the service reports; the role installs the package laya_systemone_version.
         default: 55cf4c4ebb4ebe31b2550e8bdf3bd21b99753851
       laya_systemone_max_loaded:
         type: int
@@ -44,7 +45,8 @@ argument_specs:
         default: 180
       laya_systemone_health_retries:
         type: int
-        description: Number of health check attempts derived from the budget, the timeout and the delay.
+        description: >-
+          Number of health check repeats after the first attempt, derived from the budget, the timeout and the delay.
       laya_systemone_health_delay:
         type: int
         description: Seconds the role waits between two health check attempts.
@@ -64,10 +66,10 @@ argument_specs:
       laya_systemone_api_key:
         type: str
         no_log: true
-        description: Key the service uses for its own requests.
+        description: Bearer token that requests to the service must carry.
       laya_systemone_rustfs_request_timeout_seconds:
         type: int
-        description: Seconds a single object store request may take.
+        description: Seconds one request to the secret store for the object store credentials may take.
         default: 30
       laya_systemone_rustfs_awscli_install_timeout_seconds:
         type: int
@@ -100,7 +102,7 @@ argument_specs:
         description: File that records the state of a dispatched fine-tuning job.
       laya_systemone_finetune_dispatch_lock_path:
         type: path
-        description: Lock file that keeps two fine-tuning dispatches from overlapping.
+        description: Directory that keeps two fine-tuning dispatches from overlapping.
       laya_systemone_finetune_device:
         type: str
         description: Device the training runs on.
@@ -131,7 +133,8 @@ argument_specs:
         default: 30
       laya_systemone_finetune_health_retries:
         type: int
-        description: Number of health check attempts made after training.
+        description: >-
+          Number of health check repeats after the first attempt when the services return after fine-tuning.
         default: 20
       laya_systemone_finetune_health_delay_seconds:
         type: int
@@ -147,7 +150,8 @@ argument_specs:
         default: ""
       laya_systemone_finetune_bucket:
         type: str
-        description: Object store bucket the fine-tuning data is read from and written to.
+        description: >-
+          Object store bucket with the training data, the evaluation data and the evaluation results.
         default: system1
       laya_systemone_finetune_bao_kv_path:
         type: str
@@ -279,11 +283,12 @@ argument_specs:
         default: 540
       laya_systemone_heldout_module_timeout_seconds:
         type: int
-        description: Seconds the evaluation module setup may take.
+        description: Seconds one file task of the evaluation may take.
         default: 67
       laya_systemone_heldout_command_timeout_seconds:
         type: int
-        description: Seconds a single evaluation command may take.
+        description: >-
+          Seconds one short command around the evaluation may take; the evaluation itself has its own limits.
         default: 30
       laya_systemone_heldout_network_timeout_seconds:
         type: int
@@ -291,7 +296,8 @@ argument_specs:
         default: 60
       laya_systemone_heldout_rustfs_request_timeout_seconds:
         type: int
-        description: Seconds a single object store request during the evaluation may take.
+        description: >-
+          Seconds one request to the secret store for the object store credentials may take during the evaluation.
         default: 30
       laya_systemone_heldout_awscli_install_timeout_seconds:
         type: int
@@ -311,15 +317,15 @@ argument_specs:
         default: 5
       laya_systemone_heldout_health_retries:
         type: int
-        description: Number of health check attempts made during the evaluation.
+        description: Number of health check repeats after the first attempt before the evaluation.
         default: 2
       laya_systemone_heldout_health_delay_seconds:
         type: int
-        description: Seconds between two health check attempts during the evaluation.
+        description: Seconds between two health checks before the evaluation.
         default: 1
       laya_systemone_heldout_health_timeout_seconds:
         type: int
-        description: Seconds a single health check request may take during the evaluation.
+        description: Seconds one health check before the evaluation may take.
         default: 30
       laya_systemone_heldout_script_path:
         type: path
@@ -327,4 +333,5 @@ argument_specs:
       laya_systemone_render_only:
         type: bool
         description: >-
-          Whether the role only renders its files without applying the changes; the role has no default for it.
+          Whether the role leaves out the service restart and the file owners; the installation still runs; false when
+          unset.

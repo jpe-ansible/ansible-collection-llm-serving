@@ -8,7 +8,7 @@ argument_specs:
       Installs the pinned Strata source, resolves the registered artifact from the shared registry, verifies the
       trusted read-only model-store mount and the registered GGUF shards, generates the batch, context, and
       speculative configuration, installs and activates the service unit, and verifies the health endpoint and the
-      Prometheus metrics surface. Set or computed while the play runs, so not checked at the start:
+      Prometheus metrics surface. Not checked at the start, because the value comes from the inventory or the run:
       strata_serving_config_file, strata_serving_data_dir, strata_serving_run_script, strata_serving_source_dir,
       strata_serving_trusted_repo, strata_serving_unit.
     options:

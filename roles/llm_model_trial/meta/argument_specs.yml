@@ -27,7 +27,7 @@ argument_specs:
         default: /run/lock/llm-model-trial-6000.lock
       llm_model_trial_lock_timeout_seconds:
         type: int
-        description: Number of seconds the role waits to acquire the trial lock.
+        description: Seconds the trial lock is held at most; the role never waits for a taken lock.
         default: 7200
       llm_model_trial_health_retries:
         type: int
@@ -85,7 +85,7 @@ argument_specs:
       llm_model_trial_trusted_authors:
         type: list
         elements: str
-        description: Model authors whose models the role accepts without further review.
+        description: Authors whose models need no minimum of likes and downloads; all other checks apply.
         default:
           - nvidia
           - unsloth
@@ -95,11 +95,11 @@ argument_specs:
           - lmstudio-community
       llm_model_trial_minimum_likes:
         type: int
-        description: Minimum number of likes a model needs to be considered.
+        description: Minimum number of likes of a model whose author is not trusted.
         default: 100
       llm_model_trial_minimum_downloads:
         type: int
-        description: Minimum number of downloads a model needs to be considered.
+        description: Minimum number of downloads of a model whose author is not trusted.
         default: 10000
       llm_model_trial_gguf_minimum_bits:
         type: int
@@ -110,11 +110,13 @@ argument_specs:
         description: Version marker of the engine rule set used by the role.
       llm_model_trial_host:
         type: str
-        description: Host on which the trial endpoint is reached.
+        description: >-
+          Fixed name of the trial host, which the role compares and records; the endpoint uses the address of the
+          host.
         default: "6000"
       llm_model_trial_inventory_group:
         type: str
-        description: Inventory group that holds the machines used for the trial.
+        description: Group or host of the baseline, which must resolve to exactly one host.
         default: llm_gpu_group
       llm_model_trial_port:
         type: int
@@ -128,5 +130,5 @@ argument_specs:
       llm_model_trial_require_restore_verification:
         type: bool
         description: >-
-          Whether the role has to verify that the baseline was restored after the trial; the role has no default for
-          it.
+          Whether the run fails when the check of the restored baseline fails; the check itself always runs; true when
+          unset.
