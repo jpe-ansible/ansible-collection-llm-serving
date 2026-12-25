@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.5.0...v0.5.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **nvidia-gpu-guest:** install the exporter version that fits the core package ([#40](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/40)) ([858efcc](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/858efcca028bffddee23dd25b4b1083d300f6496))
+
 ## [0.5.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.4.0...v0.5.0) (2026-12-25)
 
 
