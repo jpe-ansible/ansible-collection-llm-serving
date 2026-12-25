@@ -74,7 +74,7 @@ argument_specs:
           - vulkan-tools
       llama_cpp_llamacpp_asset_marker:
         type: path
-        description: File recording that the release archive has already been installed.
+        description: Marker file of an installed release archive.
       llama_cpp_api_port:
         type: int
         description: Port the OpenAI-compatible endpoint listens on.
