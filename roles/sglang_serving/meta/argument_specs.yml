@@ -14,7 +14,7 @@ argument_specs:
           Pinned SGLang release that the role installs from PyPI into the
           guest virtual environment, which the role validates as a plain
           numeric version.
-        default: "0.5.23"
+        default: "1.0.1"
       sglang_serving_active_profile:
         type: str
         description: >-
