@@ -27,13 +27,14 @@
       "allowedVersions": "<0.9.4"
     },
     {
-      "description": "The Debian package file and checksum beside this version are set by hand, so a person reviews each update.",
+      "description": "The Debian package file and checksum beside this version are set by hand, so a person reviews each update. Exporter 4.10 needs DCGM core 4.8: raise this limit together with nvidia_gpu_guest_dcgm_version.",
       "matchDatasources": [
         "github-releases"
       ],
       "matchPackageNames": [
         "NVIDIA/dcgm-exporter"
       ],
+      "allowedVersions": "<4.10",
       "automerge": false
     }
   ]
