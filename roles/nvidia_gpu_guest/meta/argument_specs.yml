@@ -6,7 +6,8 @@ argument_specs:
     short_description: Install the shared GPU serving userspace, model cache, and monitoring services
     description: >-
       Provides the shared userspace, toolkit, model cache, registry, and monitoring pieces used by the serving roles,
-      and validates the inputs those tasks rely on.
+      and validates the inputs those tasks rely on. Not checked at the start, because the value comes from the
+      inventory or the run: nvidia_gpu_guest_uv_environment.
     options:
       nvidia_gpu_guest_user:
         type: str
@@ -122,11 +123,6 @@ argument_specs:
       nvidia_gpu_guest_uv_tool_bin_dir:
         type: path
         description: Directory that holds the installed tool executables.
-      nvidia_gpu_guest_uv_environment:
-        type: dict
-        description: >-
-          Environment variables passed to uv commands when installing the fan-control environment, evaluation tool,
-          and guest tools.
       nvidia_gpu_guest_huggingface_hub_version:
         type: str
         description: Version of the model hub client library to install.

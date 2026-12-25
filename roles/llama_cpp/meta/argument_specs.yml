@@ -6,7 +6,9 @@ argument_specs:
     short_description: Installs and runs the llama.cpp server as a systemd service
     description: >-
       Deploys a prebuilt llama.cpp release, renders the model preset configuration for the declared models, and runs
-      the OpenAI-compatible server as a systemd service in router mode.
+      the OpenAI-compatible server as a systemd service in router mode. Not checked at the start, because the value
+      comes from the inventory or the run: llama_cpp_llamacpp_asset_name, llama_cpp_llamacpp_asset_sha256,
+      llama_cpp_models.
     options:
       llama_cpp_user:
         type: str
@@ -70,15 +72,6 @@ argument_specs:
         default:
           - libvulkan1
           - vulkan-tools
-      llama_cpp_llamacpp_asset_name:
-        type: str
-        description: >-
-          File name of the prebuilt release archive selected for llama_cpp_gpu_backend, downloaded, unpacked, and
-          recorded in the marker file.
-      llama_cpp_llamacpp_asset_sha256:
-        type: str
-        description: >-
-          Expected SHA-256 checksum passed to llamacpp_release when downloading the selected release archive.
       llama_cpp_llamacpp_asset_marker:
         type: path
         description: Marker file of an installed release archive.
@@ -106,12 +99,6 @@ argument_specs:
         type: list
         elements: str
         description: Model names that must exist in the shared catalog.
-      llama_cpp_models:
-        type: list
-        elements: dict
-        description: >-
-          Model entries rendered into the preset configuration and checked against the registry and shared model
-          catalog; derived from llm_model_catalog_models.
       llama_cpp_max_param_billions:
         type: int
         description: >-
