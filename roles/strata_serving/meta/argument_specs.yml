@@ -1,0 +1,61 @@
+---
+# Argument spec for the strata_serving role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Serve the Strata model engine on a GPU guest
+    description: >-
+      Installs the pinned Strata source, resolves the registered artifact from the shared registry, verifies the
+      trusted read-only model-store mount and the registered GGUF shards, generates the batch, context, and
+      speculative configuration, installs and activates the service unit, and verifies the health endpoint and the
+      Prometheus metrics surface. Not checked at the start, because the value comes from the inventory or the run:
+      strata_serving_config_file, strata_serving_data_dir, strata_serving_run_script, strata_serving_source_dir,
+      strata_serving_trusted_repo, strata_serving_unit.
+    options:
+      strata_serving_version:
+        type: str
+        description: Git reference of the pinned Strata source revision that the role checks out.
+      strata_serving_repo:
+        type: str
+        description: Git URL of the source repository that the role clones.
+        default: https://github.com/Niko1221/Strata.git
+      strata_serving_artifact_id:
+        type: str
+        description: >-
+          Stable identifier of the model artifact that the role resolves from the shared artifact registry.
+        default: flash-next-iq3-s
+      strata_serving_model_size:
+        type: str
+        description: >-
+          Model size and quantization label that the role passes to the setup script and uses to locate the model GGUF
+          directory.
+        default: IQ3_S
+      strata_serving_context_tokens:
+        type: int
+        description: >-
+          Context window, in tokens, that the role configures; the role requires at least 6144 tokens.
+        default: 65536
+      strata_serving_parallel:
+        type: int
+        description: Number of parallel batch slots that the role configures; the role accepts 1, 4, or 8.
+        default: 1
+      strata_serving_config_filename:
+        type: str
+        description: >-
+          File name of the configuration that the setup script generates inside the source directory.
+        default: strata-iq3_s.json
+      strata_serving_run_script_filename:
+        type: str
+        description: >-
+          File name of the launch script that the setup script generates inside the source directory.
+        default: run-iq3_s.sh
+      strata_serving_listen_host:
+        type: str
+        description: Network address that the setup script binds the server to.
+        default: 0.0.0.0
+      strata_serving_request_lines:
+        type: int
+        description: >-
+          Value of the request lines environment variable that the role sets for the setup script and the service
+          unit.
+        default: 1
