@@ -54,6 +54,7 @@ llama_cpp_gpu_backend: rocm
 llama_cpp_gpu: "{{ llama_cpp_gpu_backend != 'cpu' }}"
 
 # ROCm architecture override passed to llama-server by the systemd template.
+# renovate: ignore — names a GPU architecture
 llama_cpp_hsa_override_gfx_version: "10.3.0"
 
 # GPU-layer offload + context: full offload + full context on GPU; none + a smaller

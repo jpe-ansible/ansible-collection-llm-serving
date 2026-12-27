@@ -9,6 +9,7 @@ llm_model_trial_trusted_authors:
 llm_model_trial_minimum_likes: 100
 llm_model_trial_minimum_downloads: 10000
 llm_model_trial_gguf_minimum_bits: 3
+# renovate: ignore — the version of our own rule set
 llm_model_trial_engine_rules_version: 1
 llm_model_trial_host: "6000"
 llm_model_trial_inventory_group: llm_gpu_group

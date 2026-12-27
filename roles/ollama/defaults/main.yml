@@ -22,6 +22,7 @@ ollama_api_port: "{{ tofu_data.constants.service_ports.ollama_api }}"
 ollama_listen: "0.0.0.0:{{ ollama_api_port }}"
 
 # AMD RX 6800 = Navi 21 / gfx1030; ROCm needs the gfx-version override for this card.
+# renovate: ignore — names a GPU architecture
 ollama_hsa_override_gfx_version: "10.3.0"
 ollama_flash_attention: "1"
 ollama_keep_alive: "30m"
