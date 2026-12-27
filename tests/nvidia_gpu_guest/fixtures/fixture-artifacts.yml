@@ -1,0 +1,14 @@
+---
+_llm_model_artifacts:
+  - artifact_id: fixture
+    hf_repo: example/model
+    revision: "0123456789abcdef0123456789abcdef01234567"
+    include_globs: ["*.json"]
+    model_store: false
+    format: GGUF
+    quantization: Q4_K_M
+    gguf_file: model.gguf
+    engines: [llama_cpp, audio_cpp, vllm]
+    use: serving
+    audio_family: fixture
+    audio_task: tts

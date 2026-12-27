@@ -1,13 +1,12 @@
 """Exercise the NVIDIA artifact loader against an overridden registry directory."""
 
 import os
-from pathlib import Path
 import subprocess
 import tempfile
+from pathlib import Path
 
 import pytest
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -55,12 +54,7 @@ def test_artifact_loader_uses_the_nvidia_registry_directory(tmp_path, task_name)
         encoding="utf-8",
     )
 
-    collections_path = tmp_path / "collections"
-    collection = collections_path / "ansible_collections/jpe_ansible/llm_serving"
-    collection.parent.mkdir(parents=True)
-    collection.symlink_to(ROOT, target_is_directory=True)
     env = os.environ | {
-        "ANSIBLE_COLLECTIONS_PATH": str(collections_path),
         "ANSIBLE_NOCOLOR": "1",
     }
     env.pop("ANSIBLE_CONFIG", None)
