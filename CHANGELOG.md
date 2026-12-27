@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.6.0...v0.6.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **nvidia_gpu_guest:** load artifacts from the caller's registry directory ([#48](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/48)) ([13875d5](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/13875d5f135c3f6349ac64805d559b282fd9c919))
+
 ## [0.6.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.5.1...v0.6.0) (2026-12-25)
 
 
