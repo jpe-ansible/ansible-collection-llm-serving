@@ -3,6 +3,21 @@
   "extends": [
     "github>JacobPEvans/.github"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the NVIDIA container toolkit by its release; the package revision behind it stays.",
+      "managerFilePatterns": [
+        "/^roles/nvidia_container_toolkit/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "nvidia_container_toolkit_package_version: \"(?<currentValue>\\d+\\.\\d+\\.\\d+)-\\d+\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "NVIDIA/nvidia-container-toolkit",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
   "packageRules": [
     {
       "description": "Track llama.cpp stable semantic-version releases and map the release to its binary build ID in role defaults.",

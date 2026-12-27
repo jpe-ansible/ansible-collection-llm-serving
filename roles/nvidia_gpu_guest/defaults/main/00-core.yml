@@ -66,6 +66,7 @@ nvidia_gpu_guest_api_port: "{{ tofu_data.constants.service_ports.llm_fast_api }}
 # CUDA toolkit for kernels that still compile at runtime (FlashInfer, DeepGEMM),
 # the package set vLLM's own image installs. Same series as the node's toolkit;
 # the guest's vendor repository starts at 13.1.
+# renovate: ignore — follows the CUDA series of the node
 nvidia_gpu_guest_cuda_version: "13.4"
 nvidia_gpu_guest_cuda_home: "/usr/local/cuda-{{ nvidia_gpu_guest_cuda_version }}"
 nvidia_gpu_guest_cuda_packages: >-
