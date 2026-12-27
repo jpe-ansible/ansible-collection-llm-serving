@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.6.1...v0.6.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **renovate:** track every version pin ([#51](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/51)) ([6c34dda](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/6c34dda136ca023e8ac5050958aa242c412ebb2c))
+
 ## [0.6.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.6.0...v0.6.1) (2026-12-27)
 
 
