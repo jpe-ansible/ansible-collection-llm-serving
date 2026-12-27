@@ -1,7 +1,7 @@
 """The collection's Python files carry no interpreter line, so each script task names one."""
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 ROLES = Path(__file__).resolve().parents[1] / "roles"
 
