@@ -1,7 +1,7 @@
 ---
 # A GPU guest with only a writable local cache downloads a registered artifact
 # straight into that cache and verifies it there; a declared origin keeps the
-# pull and download behaviour. The pinned CLI and nvidia-smi are recording
+# pull and download behaviour. The pinned CLI and nvidia-smi are logging
 # stand-ins, so the run proves which commands the role issues and where.
 - name: Verify cache sync with and without a declared model origin
   hosts: localhost
@@ -56,7 +56,7 @@
             mode: "0755"
           loop: ["{{ _cache }}", "{{ _origin }}", "{{ _scratch.path }}/bin"]
 
-        - name: Install the recording stand-ins
+        - name: Install the logging stand-ins
           ansible.builtin.copy:
             dest: "{{ _scratch.path }}/bin/{{ item.name }}"
             content: "{{ item.body }}"
