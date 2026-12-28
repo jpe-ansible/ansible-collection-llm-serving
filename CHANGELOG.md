@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.0...v0.7.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **vllm_container_serving:** take the container toolkit from the CUDA source ([#57](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/57)) ([cbeace0](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/cbeace0b9715e51b6bdc58ca84b986f6833dd300))
+
 ## [0.7.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.6.2...v0.7.0) (2026-12-28)
 
 
