@@ -77,25 +77,16 @@ argument_specs:
       vllm_container_serving_model_cache_path:
         type: path
         description: Sets the directory inside the cache mount that holds the model files.
-      vllm_container_serving_apt_keyrings_dir:
-        type: path
-        description: Sets the directory that stores the repository signing keyrings.
-        default: /etc/apt/keyrings
       vllm_container_serving_toolkit_repo_name:
         type: str
         description: Sets the name of the container toolkit package repository.
-        default: nvidia-container-toolkit
+        default: nvidia-cuda
       vllm_container_serving_toolkit_repo_uri:
         type: str
         description: Sets the repository address that provides the container toolkit packages.
-        default: https://nvidia.github.io/libnvidia-container/stable/deb/amd64
       vllm_container_serving_toolkit_repo_key_url:
         type: str
         description: Sets the location of the signing key for the container toolkit repository.
-        default: https://nvidia.github.io/libnvidia-container/gpgkey
-      vllm_container_serving_toolkit_keyring_path:
-        type: path
-        description: Sets the file path where the repository signing key is stored.
       vllm_container_serving_cdi_spec_path:
         type: path
         description: Sets the file path of the generated device specification.
