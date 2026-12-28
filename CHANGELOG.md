@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.1...v0.7.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **vllm_container_serving:** serve 20 requests at once with the Qwen4 profile ([#59](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/59)) ([647189e](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/647189ec51beef6ab24c6f0470af2b694b3d8893))
+
 ## [0.7.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.0...v0.7.1) (2026-12-28)
 
 
