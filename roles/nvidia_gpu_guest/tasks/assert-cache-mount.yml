@@ -8,7 +8,8 @@
       - nvidia_gpu_guest_model_cache_mount_path | length > 0
     fail_msg: >-
       The writable local cache mount path must be declared by the target
-      inventory before any model-store path is created.
+      inventory field models_cache_mount_path before any model-store path is
+      created.
     quiet: true
 
 - name: Inspect the writable model cache mount

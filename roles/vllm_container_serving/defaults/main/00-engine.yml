@@ -30,7 +30,7 @@ vllm_container_serving_previous_llamacpp_unit: llm-gpu-serving-qwen4-35b-a3b-ud-
 vllm_container_serving_api_port: "{{ tofu_data.constants.service_ports.llm_fast_api }}"
 
 # Local model cache path on the guest; never downloaded by this role.
-vllm_container_serving_model_cache_mount_path: "{{ container_models_cache_mount_path | default('/var/cache', true) }}"
+vllm_container_serving_model_cache_mount_path: "{{ container_models_cache_mount_path | default('', true) }}"
 vllm_container_serving_model_cache_path: "{{ vllm_container_serving_model_cache_mount_path }}/models"
 vllm_container_serving_model_subdirectory: >-
   {{ nvidia_gpu_guest_registry_by_profile[vllm_container_serving_active_profile].upstream_model_id }}

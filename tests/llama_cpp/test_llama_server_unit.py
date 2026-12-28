@@ -18,7 +18,7 @@ DEFAULT_CONTEXT = {
     "llama_cpp_gpu_backend": "vulkan",
     "llama_cpp_user": "llama-cpp",
     "llama_cpp_group": "llama-cpp",
-    "llama_cpp_data_dir": "/var/lib/llama-cpp",
+    "llama_cpp_data_dir": "/mnt/model-cache/llama-cpp",
     "llama_cpp_install_dir": "/opt/llama-cpp",
     "llama_cpp_hsa_override_gfx_version": "10.3.0",
     "llama_cpp_server_bin": "/opt/llama-cpp/llama-server",
