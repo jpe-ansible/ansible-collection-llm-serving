@@ -1,4 +1,4 @@
-"""Both legacy vLLM units report cached prompt tokens."""
+"""Both legacy vLLM units report cached prompt tokens and bound one answer."""
 
 from os.path import dirname
 
@@ -15,7 +15,7 @@ from test_legacy_vllm_sweep_profiles import _render_legacy
 
 
 @pytest.mark.parametrize("host", [False, True], ids=["guest", "host"])
-def test_legacy_vllm_unit_returns_prompt_token_details(host):
+def test_legacy_vllm_unit_returns_prompt_token_details_and_bounds_one_answer(host):
     name = "qwen36-35b-a3b"
     profile = _vllm_profiles()[name]
     if host:
@@ -37,3 +37,4 @@ def test_legacy_vllm_unit_returns_prompt_token_details(host):
     else:
         unit = _render_legacy(name, profile)
     assert "--enable-prompt-tokens-details" in _exec_start(unit).split()
+    assert "--override-generation-config '{\"max_new_tokens\": 32768}'" in _exec_start(unit)
