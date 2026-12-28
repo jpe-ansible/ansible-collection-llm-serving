@@ -73,7 +73,7 @@ def test_qwen4_vllm_container_profile_declares_expected_serving_figures() -> Non
 
     assert qwen4["enabled"] is True
     assert qwen4["engine"] == "vllm_container"
-    assert qwen4["max_num_seqs"] == 16
+    assert qwen4["max_num_seqs"] == 20
     assert qwen4["max_model_len"] == 524288
 
 
@@ -99,7 +99,7 @@ Volume={model_dir}:/model:ro
 Environment=VLLM_USE_RUST_FRONTEND=1
 Environment=HF_HUB_OFFLINE=1
 Exec=/model --host {IPv4Address(INADDR_ANY)} --port {port} --served-model-name {served_model_names} --trust-remote-code \
---enable-prefix-caching --max-model-len 524288 --max-num-seqs 16 --override-generation-config '{{"max_new_tokens":32768}}' \
+--enable-prefix-caching --max-model-len 524288 --max-num-seqs 20 --override-generation-config '{{"max_new_tokens":32768}}' \
 --max-num-batched-tokens 8192 \
 --gpu-memory-utilization 0.95 --scheduling-policy priority \
 --kv-cache-dtype nvfp4 --attention-config.indexer_kv_dtype fp8 \
