@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.6.2...v0.7.0) (2026-12-28)
+
+
+### Features
+
+* bound one answer at every vLLM server ([#55](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/55)) ([20033b6](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/20033b68198a03a865934c451acb864f22daab8c))
+
 ## [0.6.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.6.1...v0.6.2) (2026-12-27)
 
 
