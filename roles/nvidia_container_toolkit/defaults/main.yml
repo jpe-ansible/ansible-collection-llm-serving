@@ -11,7 +11,7 @@ nvidia_container_toolkit_repo_key_url: "{{ nvidia_container_toolkit_repo_uri | t
 # Pinned package version, installed exactly for the toolkit and its three
 # NVIDIA dependencies.
 # renovate: ignore — a rule in renovate.json tracks it without the package revision
-nvidia_container_toolkit_package_version: "1.20.1-1"
+nvidia_container_toolkit_package_version: "1.20.3-1"
 
 # true: the runtime leaves cgroup device access to the container's own configuration.
 nvidia_container_toolkit_no_cgroups: true
