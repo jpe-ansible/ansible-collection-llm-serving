@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - ollama - install one pinned release and verify its installer and ROCm archive by checksum.

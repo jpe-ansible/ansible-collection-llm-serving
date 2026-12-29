@@ -8,9 +8,14 @@
 # the ROCm runtime for AMD GPUs. Restart-on-failure is applied DRY by the
 # shared systemd_restart_policy role via group_vars (Phase 9), not here.
 
-ollama_install_url: "https://ollama.com/install.sh"
+# The version of a first install. An installed Ollama keeps its version.
+# renovate: datasource=github-releases depName=ollama/ollama
+ollama_version: "0.40.26"
+# Both files are checked against the sha256sum.txt that lies beside them.
+ollama_install_url: "https://github.com/ollama/ollama/releases/download/v{{ ollama_version }}/install.sh"
 # AMD ROCm runtime overlay (the installer ships CPU/NVIDIA libs only).
-ollama_rocm_tarball_url: "https://ollama.com/download/ollama-linux-amd64-rocm.tar.zst"
+ollama_rocm_tarball_url: >-
+  https://github.com/ollama/ollama/releases/download/v{{ ollama_version }}/ollama-linux-amd64-rocm.tar.zst
 
 ollama_user: ollama
 # Active-model store — backed by the 120 GB local-zfs mount on CT 167.

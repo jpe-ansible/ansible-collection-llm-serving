@@ -8,19 +8,22 @@ argument_specs:
       nodes passed into the container, writes the systemd environment drop-in,
       and verifies that the service is active.
     options:
+      ollama_version:
+        type: str
+        description: >-
+          Version that a first install takes; an installed Ollama keeps its
+          version.
       ollama_install_url:
         type: str
         description: >-
-          URL of the install script that the role downloads and pipes into a
-          shell; the script creates the service account and the systemd unit.
-        default: https://ollama.com/install.sh
+          URL of the install script; the script creates the service account and
+          the systemd unit. The sha256sum.txt beside it is used to verify it.
       ollama_rocm_tarball_url:
         type: str
         description: >-
           URL of the ROCm runtime archive that the role overlays onto the
           install tree, because the installer ships CPU and NVIDIA libraries
-          only.
-        default: https://ollama.com/download/ollama-linux-amd64-rocm.tar.zst
+          only. The sha256sum.txt beside it is used to verify it.
       ollama_user:
         type: str
         description: >-

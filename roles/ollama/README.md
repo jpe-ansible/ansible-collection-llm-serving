@@ -11,8 +11,10 @@ role expects `/dev/kfd` and `/dev/dri` to be passed through by the host setup.
 ## What it does
 
 - Installs `curl`, `ca-certificates`, `zstd` (a minimal LXC template lacks them;
-  the install pipe + ROCm tarball overlay both require them).
-- Installs Ollama via the official script (creates the `ollama` user + systemd unit).
+  the installer and the ROCm archive need them).
+- Installs one version of Ollama with the script of that release (creates the `ollama`
+  user + systemd unit). An installed Ollama keeps its version.
+- Verifies the script and the ROCm archive against the checksum list of the release.
 - Overlays the **ROCm runtime** tarball (the installer ships CPU/NVIDIA libs only).
 - Adds `ollama` to whatever groups own the passed-in GPU device nodes (resolved at
   runtime via `stat`), so the service can open `/dev/kfd` + `/dev/dri` regardless of
@@ -27,6 +29,7 @@ role expects `/dev/kfd` and `/dev/dri` to be passed through by the host setup.
 
 | Var | Default | Purpose |
 | --- | --- | --- |
+| `ollama_version` | pinned release | Version of a first install |
 | `ollama_api_port` | `tofu_data.constants.service_ports.ollama_api` | API port (no hardcode) |
 | `ollama_models_dir` | `/var/lib/ollama` | Model store directory |
 | `ollama_hsa_override_gfx_version` | `10.3.0` | AMD GPU architecture override |
