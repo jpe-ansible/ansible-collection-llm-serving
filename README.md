@@ -10,24 +10,24 @@ Ansible collection for GPU and CPU model serving. Galaxy name: `jpe_ansible.llm_
 
 | Role | Purpose | Systems |
 | --- | --- | --- |
-| [llm_gpu_serving](roles/llm_gpu_serving/README.md) | llm gpu serving | not declared |
-| [nvidia_gpu_guest](roles/nvidia_gpu_guest/README.md) | nvidia gpu guest | not declared |
-| [nvidia_container_toolkit](roles/nvidia_container_toolkit/README.md) | nvidia container toolkit | not declared |
-| [vllm_serving](roles/vllm_serving/README.md) | vllm serving | not declared |
-| [vllm_container_serving](roles/vllm_container_serving/README.md) | Serve vLLM in a Podman Quadlet unit | Debian bookworm, Debian trixie |
-| [sglang_serving](roles/sglang_serving/README.md) | sglang serving | not declared |
-| [strata_serving](roles/strata_serving/README.md) | strata serving | not declared |
-| [llamacpp_serving](roles/llamacpp_serving/README.md) | llamacpp serving | not declared |
-| [llamacpp_release](roles/llamacpp_release/README.md) | llamacpp release | not declared |
-| [llama_cpp](roles/llama_cpp/README.md) | llama cpp | not declared |
-| [llm_model_trial](roles/llm_model_trial/README.md) | llm model trial | not declared |
-| [llm_serving_declared_metrics](roles/llm_serving_declared_metrics/README.md) | llm serving declared metrics | not declared |
-| [laya_systemone](roles/laya_systemone/README.md) | Run the Laya English System One classifier on a GPU guest | Debian bookworm, Debian trixie |
-| [ollama](roles/ollama/README.md) | ollama | not declared |
+| [llm_gpu_serving](roles/llm_gpu_serving/README.md) | Serves models with several engines in one GPU guest. | not declared |
+| [nvidia_gpu_guest](roles/nvidia_gpu_guest/README.md) | Installs the NVIDIA userspace, CUDA, uv and the model cache. | not declared |
+| [nvidia_container_toolkit](roles/nvidia_container_toolkit/README.md) | Gives Docker access to an NVIDIA GPU. | not declared |
+| [vllm_serving](roles/vllm_serving/README.md) | Serves models with vLLM in its own GPU guest. | not declared |
+| [vllm_container_serving](roles/vllm_container_serving/README.md) | Serves a model with the vLLM image as a Podman Quadlet unit. | Debian 12, 13 |
+| [sglang_serving](roles/sglang_serving/README.md) | Serves a model with SGLang as a systemd unit. | not declared |
+| [strata_serving](roles/strata_serving/README.md) | Serves a GGUF model with Strata. | not declared |
+| [llamacpp_serving](roles/llamacpp_serving/README.md) | Serves models with llama.cpp in its own GPU guest. | not declared |
+| [llamacpp_release](roles/llamacpp_release/README.md) | Downloads the pinned llama.cpp release for the serving roles. | not declared |
+| [llama_cpp](roles/llama_cpp/README.md) | Serves small models with llama.cpp on ROCm, Vulkan or the CPU. | not declared |
+| [llm_model_trial](roles/llm_model_trial/README.md) | Serves one candidate model for a trial, then restores the baseline. | not declared |
+| [llm_serving_declared_metrics](roles/llm_serving_declared_metrics/README.md) | Publishes the declared capacity as metrics. | not declared |
+| [laya_systemone](roles/laya_systemone/README.md) | Runs the Laya English System One classifier on a GPU guest. | Debian 12, 13 |
+| [ollama](roles/ollama/README.md) | Serves models with Ollama on an AMD ROCm GPU. | not declared |
 
 Systems are those that the role metadata declares or a Molecule scenario runs.
 
-The `nvidia_container_toolkit`, `nvidia_gpu_guest`, and `vllm_container_serving` roles use x86_64 package repositories; `ollama` downloads an amd64 ROCm runtime.
+`nvidia_container_toolkit`, `nvidia_gpu_guest`, `vllm_container_serving` and `ollama` download packages for x86_64.
 
 ## Tested with
 
@@ -67,7 +67,7 @@ ansible-galaxy collection install ./jpe_ansible-llm_serving-*.tar.gz
 
 ## License
 
-Apache-2.0 license. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
 
 [ci-badge]: https://github.com/jpe-ansible/ansible-collection-llm-serving/actions/workflows/ci-gate.yml/badge.svg?branch=main
 [ci-workflow]: https://github.com/jpe-ansible/ansible-collection-llm-serving/actions/workflows/ci-gate.yml?query=branch%3Amain
