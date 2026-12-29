@@ -6,24 +6,28 @@
 
 Ansible collection for GPU and CPU model serving. Galaxy name: `jpe_ansible.llm_serving`.
 
-## Roles
+## Supported systems
 
-| Role | Purpose |
-| --- | --- |
-| `jpe_ansible.llm_serving.llm_gpu_serving` | llm gpu serving |
-| `jpe_ansible.llm_serving.nvidia_gpu_guest` | nvidia gpu guest |
-| `jpe_ansible.llm_serving.nvidia_container_toolkit` | nvidia container toolkit |
-| `jpe_ansible.llm_serving.vllm_serving` | vllm serving |
-| `jpe_ansible.llm_serving.vllm_container_serving` | Serve a model with the upstream vLLM container image as a Podman Quadlet unit |
-| `jpe_ansible.llm_serving.sglang_serving` | sglang serving |
-| `jpe_ansible.llm_serving.strata_serving` | strata serving |
-| `jpe_ansible.llm_serving.llamacpp_serving` | llamacpp serving |
-| `jpe_ansible.llm_serving.llamacpp_release` | llamacpp release |
-| `jpe_ansible.llm_serving.llama_cpp` | llama cpp |
-| `jpe_ansible.llm_serving.llm_model_trial` | llm model trial |
-| `jpe_ansible.llm_serving.llm_serving_declared_metrics` | llm serving declared metrics |
-| `jpe_ansible.llm_serving.laya_systemone` | Run the Laya English System One classifier on a GPU guest |
-| `jpe_ansible.llm_serving.ollama` | ollama |
+| Role | Purpose | Systems |
+| --- | --- | --- |
+| [llm_gpu_serving](roles/llm_gpu_serving/README.md) | llm gpu serving | not declared |
+| [nvidia_gpu_guest](roles/nvidia_gpu_guest/README.md) | nvidia gpu guest | not declared |
+| [nvidia_container_toolkit](roles/nvidia_container_toolkit/README.md) | nvidia container toolkit | not declared |
+| [vllm_serving](roles/vllm_serving/README.md) | vllm serving | not declared |
+| [vllm_container_serving](roles/vllm_container_serving/README.md) | Serve vLLM in a Podman Quadlet unit | Debian bookworm, Debian trixie |
+| [sglang_serving](roles/sglang_serving/README.md) | sglang serving | not declared |
+| [strata_serving](roles/strata_serving/README.md) | strata serving | not declared |
+| [llamacpp_serving](roles/llamacpp_serving/README.md) | llamacpp serving | not declared |
+| [llamacpp_release](roles/llamacpp_release/README.md) | llamacpp release | not declared |
+| [llama_cpp](roles/llama_cpp/README.md) | llama cpp | not declared |
+| [llm_model_trial](roles/llm_model_trial/README.md) | llm model trial | not declared |
+| [llm_serving_declared_metrics](roles/llm_serving_declared_metrics/README.md) | llm serving declared metrics | not declared |
+| [laya_systemone](roles/laya_systemone/README.md) | Run the Laya English System One classifier on a GPU guest | Debian bookworm, Debian trixie |
+| [ollama](roles/ollama/README.md) | ollama | not declared |
+
+Systems are those that the role metadata declares or a Molecule scenario runs.
+
+The `nvidia_container_toolkit`, `nvidia_gpu_guest`, and `vllm_container_serving` roles use x86_64 package repositories; `ollama` downloads an amd64 ROCm runtime.
 
 ## Tested with
 
@@ -61,9 +65,9 @@ ansible-galaxy collection install ./jpe_ansible-llm_serving-*.tar.gz
 - Releases follow semantic versioning; see [CHANGELOG.md](CHANGELOG.md).
 - Contribution rules follow the [Ansible collection contributor guide][collection-guide].
 
-## Licence
+## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0 license. See [LICENSE](LICENSE).
 
 [ci-badge]: https://github.com/jpe-ansible/ansible-collection-llm-serving/actions/workflows/ci-gate.yml/badge.svg?branch=main
 [ci-workflow]: https://github.com/jpe-ansible/ansible-collection-llm-serving/actions/workflows/ci-gate.yml?query=branch%3Amain
