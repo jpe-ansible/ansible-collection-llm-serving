@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.4](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.3...v0.7.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **strata_serving:** validate the generated configuration only when the run writes it ([#65](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/65)) ([0a5550e](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/0a5550ea11c15fa8b44a66a6c9de9bcb09347f50))
+
 ## [0.7.3](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.2...v0.7.3) (2026-12-29)
 
 
