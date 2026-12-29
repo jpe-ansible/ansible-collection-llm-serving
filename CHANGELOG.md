@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.3](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.2...v0.7.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **galaxy:** ship only the files of the collection ([#62](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/62)) ([b9beac7](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/b9beac73ee74340fac1ad98546a43fe9ea677d29))
+
 ## [0.7.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.1...v0.7.2) (2026-12-28)
 
 
