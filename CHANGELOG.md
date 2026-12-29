@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.5](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.4...v0.7.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ollama:** install one verified release ([#67](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/67)) ([719faf4](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/719faf48f4979c2d189b06243dcd24dca9e6c762))
+
 ## [0.7.4](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.3...v0.7.4) (2026-12-29)
 
 
