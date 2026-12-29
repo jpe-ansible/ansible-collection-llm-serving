@@ -1,15 +1,11 @@
 # nvidia_container_toolkit
 
-Gives Docker on an NVIDIA guest GPU access. Applied only through
-`playbooks/llm-gpu-container-trial.yml`, to guests in
-`llm_gpu_container_trial_group` (the `llm-container-trial` guest tag) or named in the
-`llm_gpu_container_trial_hosts` extra-var. The playbook refuses the live medium GPU guest either way.
+Gives Docker on an NVIDIA guest GPU access.
 
 ## Installation
 
-No separate install step. The playbook applies `docker_engine` and then this role
-to each opted-in guest. The NVIDIA userspace comes from `nvidia_gpu_guest`, which
-must already be converged on the guest.
+No separate install step. Apply this role after `docker_engine` and
+`nvidia_gpu_guest` have converged on the selected target.
 
 Prerequisites on the guest:
 
@@ -18,13 +14,6 @@ Prerequisites on the guest:
   daemon, which the role does not proxy.
 
 ## Usage
-
-Converge only the opt-in group:
-
-```bash
-scripts/run-ansible.sh playbooks/llm-gpu-container-trial.yml -i inventory/hosts.yml \
-  --limit llm_gpu_container_trial_group,localhost
-```
 
 The role does this, in order:
 

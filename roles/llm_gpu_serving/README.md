@@ -1,10 +1,10 @@
 # llm_gpu_serving
 
-Combined-engine role for GPU guests that are not members of a declared
-replacement engine set. When the set is declared, its guests use
+Combined-engine role for selected GPU targets that are not members of a
+declared replacement engine set. When the set is declared, each target uses
 `nvidia_gpu_guest` for shared NVIDIA userspace and cache setup, plus exactly one
 of `llamacpp_serving`, `vllm_serving`, or `sglang_serving`; the engine identity
-and Tofu selector determine the serving group and router profile.
+and target selector determine the serving group and router profile.
 
 Deploys profile-based GPU inference with vLLM packages for vLLM profiles and a
 prebuilt CUDA release binary for llama.cpp profiles. Audio.cpp profiles use the
@@ -14,19 +14,10 @@ co-resident profiles running on their registered listeners.
 
 ## Play
 
-`playbooks/llm-serving.yml` applies this role only to `llm_gpu_legacy_group`,
-which the inventory loader populates from guests tagged `llm-gpu` (also added
-to `llm_gpu_group`) or `llm-gpu-small` while no replacement engine set is
-declared. Once the set exists, the loader selects one engine-specific serving
-group and routes `llm_gpu_group` to that same member. `playbooks/site.yml`
-imports the serving playbook before the router pool. `llm_active_profile`
-defaults through the Tofu selector and shared profile map in
-`inventory/group_vars/all/`; a host variable in
-`inventory/host_vars/<inventory_hostname>.yml` overrides that selection. The
-small guest selects `small` there; a guest without an override keeps the
-selector's resolution, the primary `qwen4-35b-a3b-ud-q6-k-xl`. Cache and origin
-paths come from the inventory's
-`container_models_*` values. The guest carries no container engine: the
+The caller selects targets for this role and supplies `llm_active_profile`
+through shared settings or a per-target override. Without an override, the
+target selector chooses the primary configured profile. Cache and origin paths
+are inputs supplied for each target. The target carries no container engine: the
 EvalScope LiveCodeBench evaluator runs generated code in a local subprocess
 with a per-test timeout unless a recipe requests a Docker sandbox.
 
@@ -35,22 +26,14 @@ with a per-test timeout unless a recipe requests a Docker sandbox.
 A selected target supplies a writable local cache and, optionally, a declared
 model-origin mount. The role validates the cache and does not create a missing
 mount point. Package, Python, Hugging Face, CUDA repository, and release
-downloads use the published inventory's `cache_proxy_urls.apt_cache` list; a
-missing list blocks the converge before upstream fetches.
-
-```sh
-ansible-galaxy install -r requirements.yml --force
-```
+downloads require configured cache proxy endpoints; missing proxy configuration
+blocks the converge before upstream fetches. Install the collection's declared
+role dependencies before use.
 
 ## Usage
 
-The legacy group's serving play runs this role, one guest at a time. A scoped
-converge names the group and `localhost`, as the inventory loader needs:
-
-```sh
-scripts/run-ansible.sh playbooks/llm-serving-gpu-engines.yml -i inventory/hosts.yml \
-  --tags llm_gpu_serving --limit llm_gpu_legacy_group,localhost
-```
+Run the role on the selected target through the caller's automation entry
+point.
 
 ## What it does
 
@@ -73,14 +56,13 @@ scripts/run-ansible.sh playbooks/llm-serving-gpu-engines.yml -i inventory/hosts.
   co-resident path restarts its own units after a reinstall and never notifies
   the handlers that start the active profile.
 - Seeds `model_store: true` artifacts from the model registry into the declared
-  origin with immutable Hub revisions. The GLM shard is not seeded. The seed playbook
-  checks for running GPU compute applications before each download and verifies
-  every populated repository with Hub checksums.
+  origin with immutable Hub revisions. The GLM shard is not seeded. Cache
+  seeding checks for running GPU compute applications before each download and
+  verifies every populated repository with Hub checksums.
 - Pulls the active profile's registered repository from the origin into the
   writable local cache under `models/`, verifies the pinned revision, and then
-  lets the engine use that local path. Campaign playbooks include the
-  `nvidia_gpu_guest` role with `tasks_from: cache-sync.yml` and an artifact ID
-  without rendering or changing service units.
+  lets the engine use that local path. Callers can use shared cache-sync
+  behavior with an artifact ID without rendering or changing service units.
 - Renders one systemd unit for each enabled profile. On a profile change, handlers
   stop and disable the other units before starting and enabling the selected
   unit. Existing units for profiles later disabled in defaults are stopped,
@@ -90,20 +72,13 @@ scripts/run-ansible.sh playbooks/llm-serving-gpu-engines.yml -i inventory/hosts.
 
 ## Profiles
 
-The active GPU primary is `qwen4-35b-a3b-ud-q6-k-xl`, a llama.cpp profile.
-The `small` and `max` llama.cpp profiles remain available, alongside the
-separate `glm-flash` candidate. The GLM router
-entry remains disabled until it is validated.
+The role includes the `small` and `max` llama.cpp profiles and a separate
+`glm-flash` candidate. The GLM router entry remains disabled until it is
+validated. Callers select the active profile for each target.
 Runtime serving settings live here; model bytes, Hub repository, include
 globs, file format, quantization, engine support, GGUF file name, and use are
-defined once in `llm-models.d/65-gpu-artifacts.yml`,
-`llm-models.d/72-gpu-artifacts-mimo-speech.yml`,
-`llm-models.d/66-gpu-artifacts-glm53flash.yml`, and
-`llm-models.d/67-gpu-artifacts-nvfp4-sweep.yml` and
-`llm-models.d/69-gpu-artifacts-matrix.yml` and
-`llm-models.d/70-gpu-artifacts-small-alternatives.yml` and
-`llm-models.d/74-gpu-artifacts-decision-coder.yml`. The router profile
-registry links to those records by `artifact_id` and stays `enabled: false`,
+defined once in the shared model registry. The router profile registry links
+to those records by `artifact_id` and stays `enabled: false`,
 `servable: false` until a serving floor is measured. This legacy role indexes
 only its own profiles.
 
@@ -167,8 +142,8 @@ artifact straight into the local cache and verifies it there. Callers that only 
 ### Co-resident small GPU profile
 
 The legacy GPU serving role can run a second llama.cpp profile beside the
-selected main profile. Set `llm_gpu_serving_co_resident_profiles: [small-c4-64k]`
-in a single guest's host vars to opt in. The role resolves the co-resident
+selected main profile. Set `llm_gpu_serving_co_resident_profiles` to select a
+co-resident profile. The role resolves the co-resident
 profile's artifact through the existing cache-sync task, starts its unit on the
 next configured GPU listener, and probes `/v1/models` on both services before
 the router renders the GPU deployment. Profile-fit checks apply to the active
@@ -184,8 +159,8 @@ reserved llama.cpp configuration and memory checks.
 
 ## Stress window
 
-Run `template 76` with `llm_gpu_serving_paused=true`, then `template 18` with
-`smoke` or `full`, then `template 76` with `llm_gpu_serving_paused=false`.
+Set `llm_gpu_serving_paused=true`, run the selected stress workload, then set
+`llm_gpu_serving_paused=false`.
 The shared pause variable applies to this role and both engine-specific roles.
 Pausing stops the selected unit while leaving it enabled, its profile selected,
 and its model cache intact. Resuming starts the selected unit and requires the
@@ -198,7 +173,7 @@ and `output_len` name the measured workload, `min_tok_s_per_agent` and
 `max_ttft_p90_ms` the accepted result, and `evidence` names the accepted
 measurement. Leave it unset until a measurement is accepted. A declared floor is
 never partial, and a registry entry marked `servable: true` must have its
-profile's floor; `tasks/assert-profile-floors.yml` fails the role otherwise.
+profile's floor; the role fails if that floor is missing.
 
 ## Key variables
 
@@ -216,11 +191,10 @@ profile's floor; `tasks/assert-profile-floors.yml` fails the role otherwise.
 | `llm_gpu_serving_api_port` | Shared API listener port |
 | `llm_profiles.<name>.floor` | Optional measured serving floor (see Serving floors) |
 
-## Proxmox host-interim contract
+## Host unit contract
 
-`playbooks/render-primary-host-unit.yml` renders secret-free unit contracts for
-the `pve_host_systemd_units` role in `ansible-proxmox`. The renderer requires
-the target's existing engine executables, model-cache root, bind address,
+The role can render secret-free unit contracts for a host service manager. The
+renderer requires the target's existing engine executables, model-cache root, bind address,
 working directory, and output paths as run-time inputs: the vLLM executable
 (`llm_gpu_serving_host_vllm_bin`) for vLLM profiles and the llama-server
 executable (`llm_gpu_serving_host_llamacpp_bin`) for llama.cpp profiles. Audio
@@ -230,7 +204,7 @@ profiles require absolute `llm_gpu_serving_host_audio_cpp_bin` and
 `llm_gpu_serving_host_contract_scope` selects the profiles. `primary`
 (default) renders the profile marked `primary` to
 `llm_gpu_serving_host_contract_unit_path` as a stopped, disabled contract; the
-PVE runner sets its desired state for a gated start. `all` renders every
+caller sets its desired state for a gated start. `all` renders every
 enabled profile to `llm_gpu_serving_host_contract_unit_dir`, one unit each; only
 `llm_active_profile` is `started` and enabled, every other profile is `stopped`
 and not enabled. Contracts carry `python_virtualenv` and `python_packages`

@@ -1,29 +1,24 @@
 # llama_cpp
 
 Deploys the **light serving tier**: [llama.cpp](https://github.com/ggml-org/llama.cpp)
-(`llama-server`) in guests assigned to `llm_fast_group`. The group includes the
-CPU guest `llm-light`; `llama_cpp_gpu_backend` selects a ROCm, Vulkan, or CPU
-build per guest. `llama-server` runs as a systemd service in native **router
-mode**, presenting **one** OpenAI-compatible endpoint over the models declared
-in its rendered `--models-preset` (see `templates/llama-cpp-models.ini.j2`).
+(`llama-server`) on selected targets. `llama_cpp_gpu_backend` selects a ROCm,
+Vulkan, or CPU build per target. `llama-server` runs as a systemd service in
+native **router mode**, presenting **one** OpenAI-compatible endpoint over the
+declared models in its rendered `--models-preset`.
 
-The router's admission cap (`max_parallel_requests`, `roles/llm_router`) is per
-LiteLLM process. llama-server queues requests beyond the configured
-`llama_cpp_parallel` value, bounded by the router's
+The router's `max_parallel_requests` admission cap is per LiteLLM process.
+llama-server queues requests beyond the configured `llama_cpp_parallel` value,
+bounded by the router's
 `llm_router_admission_budget_seconds` setting.
 
-**Model-size rule:** models in `llm_fast_group` must be below 14B parameters.
-The role also enforces `llama_cpp_max_param_billions` for each guest.
+**Model-size rule:** models in this serving tier must be below 14B parameters.
+The role also enforces `llama_cpp_max_param_billions` for each target.
 
 ## Installation
 
-The container is provisioned by `tofu-proxmox`. GPU device nodes are passed in
-by `ansible-proxmox` (role `lxc_gpu_features`) for GPU builds. The role is wired
-into `playbooks/site.yml` against `llm_fast_group` (guests tagged `llm-fast` in
-the tofu inventory). Tools come from the repo's Nix dev shell (`direnv allow`).
-
-Ordering: `tofu-proxmox` (LXC shell) → `ansible-proxmox` (GPU passthrough for
-GPU builds) → **this role** (llama.cpp + models) → `llm_router` (LiteLLM front door).
+The target must have the required GPU device nodes available for GPU builds.
+The caller supplies the selected targets and runs this role after target
+provisioning and GPU access setup.
 
 ## What it does
 
@@ -34,21 +29,20 @@ GPU builds) → **this role** (llama.cpp + models) → `llm_router` (LiteLLM fro
   published inventory cache endpoints.
 - Adds the `llama-cpp` service user to whatever groups own the passed-in GPU device
   nodes (resolved at runtime via `stat`), so the server can open `/dev/kfd` +
-  `/dev/dri` regardless of how host GIDs map to container group names (same idiom as
-  `roles/ollama`).
+  `/dev/dri` regardless of how host GIDs map to container group names (same
+  runtime resolution used by the Ollama role).
 - Never downloads or writes model weights. Each declared GGUF must already be
   present in `llama_cpp_models_dir` (populated out of band from shared model
   storage; the role asserts the mount is read-only) — the converge fails
   loudly, naming the missing file, rather than silently serving fewer models
   than declared.
 - Renders `llama_cpp_config_file` (a `--models-preset` INI, one section per
-  declared model — `templates/llama-cpp-models.ini.j2`) and a systemd unit
-  running `llama-server` directly in router mode against it, listening on
-  `service_ports.llm_fast_api`. Restart-on-failure is applied by the shared
-  `systemd_restart_policy` role via `group_vars/llm_fast_group.yml`.
+  declared model) and a systemd unit running `llama-server` directly in router
+  mode against it, listening on the configured API port. Restart-on-failure is
+  applied by the shared systemd restart policy.
 - After the service is up, loads every declared model once and confirms it is
-  still resident afterward (`tasks/verify-residency.yml`) — fails loudly if
-  `llama_cpp_models_max` or a host's VRAM/RAM does not actually cover the
+  still resident afterward — fails loudly if `llama_cpp_models_max` or the
+  target's VRAM/RAM does not actually cover the
   declared set at its configured `ctx_size`.
 
 ## Models
@@ -61,22 +55,18 @@ GPU builds) → **this role** (llama.cpp + models) → `llm_router` (LiteLLM fro
 The preset's section name (== `model_name`/registry `client_model_id`) is the id the
 router serves — unlike a plain `--models-dir` scan, it does not depend on the
 GGUF filename, and each section carries its own ctx-size and
-chat/embeddings/rerank flags, so mixing model kinds on one guest still gets
+chat/embeddings/rerank flags, so mixing model kinds on one target still gets
 the right flags for each.
 
-The Vulkan guest's group config declares a 9B text model and an image-text
-model for dense-layout image text. The image-text preset uses a 16,384-token
-context, and the group caps resident models at two with two serving slots.
-An entry may set `mmproj_file`; the preset then renders its `mmproj` path, and
-entries without the field omit that setting.
+An entry may set `mmproj_file` for image-text use; the preset then renders its
+`mmproj` path, and entries without the field omit that setting. Context length,
+resident-model limits, and serving slots are supplied per target.
 
 A `llama_cpp_models` entry can also set `rerank: true` (a reranking model —
 `embeddings = true` + `rerank = true` + `pooling = rank`) and `pooling:
 <mean|cls|last|none>` (overrides the embeddings branch's default of `mean`
-for a model whose own GGUF wants something else, e.g. BAAI/bge-m3's CLS
-pooling) — see the field doc in `defaults/main/00-core.yml`. The role defaults
-do not set either field; `llm_vllm_group` and `llm_cpu_9b_group` group_vars use
-them for their embedding/reranker entries.
+for a model whose own GGUF wants something else, such as CLS pooling).
+The role defaults do not set either field.
 
 ## GPU backend
 
@@ -103,26 +93,23 @@ reports active and completions return. The role therefore runs `vulkaninfo`
 and fails the converge when no device is reported, rather than shipping a
 GPU deployment that quietly is not one.
 
-## Key variables (`defaults/main/`)
+## Key variables
 
 | Var | Default | Purpose |
 | --- | --- | --- |
-| `llama_cpp_api_port` | `tofu_data.constants.service_ports.llm_fast_api` | llama-server listen port (no hardcode) |
+| `llama_cpp_api_port` | `tofu_data.constants.service_ports.llm_fast_api` | llama-server listen port |
 | `llama_cpp_gpu_backend` | `rocm` | `rocm` \| `vulkan` \| `cpu` — selects the upstream asset |
-| `llama_cpp_max_param_billions` | `14` | per-guest ceiling, asserted everywhere; raise explicitly per guest |
+| `llama_cpp_max_param_billions` | `14` | per-target ceiling, asserted everywhere |
 | `llama_cpp_vulkan_packages` | loader + `vulkan-tools` | `vulkaninfo` backs the device-visibility gate |
-| `llama_cpp_models` | 2-model list | served models + GGUF sources (each needs `param_billions`) |
+| `llama_cpp_models` | the two models above | served models + GGUF sources (each needs `param_billions`) |
 | `llama_cpp_models_max` | `1` | `--models-max` — resident-model cap for router mode |
-| `llama_cpp_parallel` | mandatory, no default | `-np`/`--parallel` — every group sets its own value |
+| `llama_cpp_parallel` | mandatory, no default | `-np`/`--parallel` — the caller supplies a value |
 | `llama_cpp_install_dir` | `/opt/llama-cpp` | binary + bundled ROCm `.so` files (also `LD_LIBRARY_PATH`) |
-| `llama_cpp_models_dir` | `container_models_mount_path` (tofu-published) | read-only shared model mount for each preset entry's `model =` path |
+| `llama_cpp_models_dir` | `container_models_mount_path` | shared model mount for each preset entry's `model =` path |
 | `llama_cpp_config_file` | `/etc/llama-cpp/models.ini` | the rendered `--models-preset` |
 | `llama_cpp_rocm_packages` | `[]` | best-effort container ROCm runtime packages |
 
 ## Usage
 
-```bash
-# Deploy the light serving capability group
-env -u DOPPLER_PROJECT -u DOPPLER_CONFIG -u DOPPLER_ENVIRONMENT doppler run -- \
-  ./scripts/run-ansible.sh playbooks/site.yml --limit llm_fast_group --tags llama_cpp,ai
-```
+Select the target and provide its model declarations, read-only model-store
+mount, API port, and GPU backend through the caller's inventory or role inputs.
