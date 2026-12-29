@@ -142,11 +142,13 @@
   ansible.builtin.slurp:
     src: "{{ strata_serving_config_file }}"
   register: strata_serving_config_slurp_final
+  when: not ansible_check_mode
 
 - name: Parse and validate the prepared Strata configuration
   ansible.builtin.set_fact:
     strata_serving_config_final: >-
       {{ strata_serving_config_slurp_final.content | b64decode | from_json }}
+  when: not ansible_check_mode
 
 - name: Require the selected batch slots, context, and MTP flag in Strata config
   ansible.builtin.assert:
@@ -159,6 +161,7 @@
       - "'--mtp' in strata_serving_config_final.args"
     fail_msg: The generated Strata configuration must match the selected batch, context, and MTP requirements.
     quiet: true
+  when: not ansible_check_mode
 
 - name: Install the Strata systemd unit
   ansible.builtin.template:
