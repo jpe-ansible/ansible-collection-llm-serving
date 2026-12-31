@@ -16,8 +16,8 @@
     tofu_data:
       cache_proxy_urls:
         apt_cache: ["http://host.example.com:3142"]
-    nvidia_gpu_guest_user: "{{ ansible_facts.user_id }}"
-    nvidia_gpu_guest_group: "{{ ansible_facts.user_gid }}"
+    nvidia_gpu_guest_user: "{{ ansible_user_id }}"
+    nvidia_gpu_guest_group: "{{ ansible_user_gid }}"
   tasks:
     - name: Resolve the artifact repository from the registry
       ansible.builtin.include_role:
@@ -46,8 +46,14 @@
         nvidia_gpu_guest_model_origin_mount_path: ""
         nvidia_gpu_guest_hf_bin: "{{ _scratch.path }}/bin/hf"
         nvidia_gpu_guest_cache_sync_artifact_id: "{{ _artifact_id }}"
+        ansible_facts:
+          mounts:
+            - mount: /
+              device: /dev/root
+            - mount: "{{ _cache }}"
+              device: /dev/cache
       environment:
-        PATH: "{{ _scratch.path }}/bin:{{ ansible_facts.env.PATH }}"
+        PATH: "{{ _scratch.path }}/bin:{{ ansible_env.PATH }}"
       block:
         - name: Create the cache, origin and stand-in binaries
           ansible.builtin.file:

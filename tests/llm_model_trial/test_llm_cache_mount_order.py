@@ -16,9 +16,13 @@ def _tasks(path: str) -> list[dict]:
 def test_cache_mount_assertions_precede_writes() -> None:
     trial_prepare = _tasks("roles/llm_model_trial/tasks/prepare.yml")
     assert any(
-        "models_cache_mount_path" in task.get("ansible.builtin.assert", {}).get("fail_msg", "")
+        task.get("ansible.builtin.include_role", {}).get("name")
+        == "jpe_ansible.llm_serving.nvidia_gpu_guest"
+        and task["ansible.builtin.include_role"].get("tasks_from") == "assert-cache-mount.yml"
         for task in trial_prepare
     )
+    trial_acquire = _tasks("roles/llm_model_trial/tasks/acquire-and-serve.yml")
+    assert trial_acquire[0]["ansible.builtin.include_role"]["tasks_from"] == "assert-cache-mount.yml"
     for entrypoint in ("serve.yml", "serve-container.yml", "prestage-container.yml"):
         assert _tasks(f"roles/llm_model_trial/tasks/{entrypoint}")[0][
             "ansible.builtin.include_tasks"
