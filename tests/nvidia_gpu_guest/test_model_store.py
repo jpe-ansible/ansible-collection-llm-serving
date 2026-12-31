@@ -157,6 +157,8 @@ def test_profile_switch_clears_only_its_own_gpu_work_before_downloading():
 def test_cache_sync_and_release_proxy_with_local_inputs():
     result = subprocess.run(
         ["ansible-playbook", "-i", "localhost,", "-c", "local", "-e", "ansible_become=false",
+         # The scratch cache shares the filesystem of root here.
+         "-e", '{"nvidia_gpu_guest_root_stat": {"stat": {"dev": -1}}}',
          "tests/llamacpp_release/verify_inventory_proxy.yml", "tests/nvidia_gpu_guest/test_cache_only_sync.yml"],
         cwd=REPO_ROOT, capture_output=True, text=True, timeout=120, check=False,
     )
