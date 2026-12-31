@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.6](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.5...v0.7.6) (2026-12-31)
+
+
+### Bug Fixes
+
+* **llm-serving:** require declared cache mounts ([#54](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/54)) ([1a1958f](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/1a1958f24e67fec40e0bce61bc58ddf79aeecc7a))
+
 ## [0.7.5](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.4...v0.7.5) (2026-12-29)
 
 
