@@ -12,11 +12,10 @@ llama_cpp_user: llama-cpp
 llama_cpp_group: llama-cpp
 
 # Release binaries land here (flattened: the binary + its bundled .so files share
-# one dir, which also becomes LD_LIBRARY_PATH). Models live on the persistent
-# data volume beside them.
+# one dir, which also becomes LD_LIBRARY_PATH).
 llama_cpp_install_dir: /opt/llama-cpp
 llama_cpp_server_bin: "{{ llama_cpp_install_dir }}/llama-server"
-llama_cpp_data_dir: /var/lib/llama-cpp
+llama_cpp_data_dir: "{{ (container_models_cache_mount_path | default('', true) | regex_replace('/+$', '')) }}/llama-cpp"
 # Read-only shared model storage — this guest never downloads or writes model
 # weights (tasks/main.yml asserts the mount is actually read-only). The
 # --models-preset (templates/llama-cpp-models.ini.j2) points each model's

@@ -35,7 +35,7 @@ def test_engine_roles_run_the_shared_gate_before_their_own_checks(role: str) -> 
     assert all("ansible.builtin.stat" not in task for task in validation)
 
 
-def _run_gate(tmp_path: Path, mount: str) -> subprocess.CompletedProcess:
+def _run_gate(tmp_path: Path, mount: str, *, mounted: bool = False) -> subprocess.CompletedProcess:
     playbook = tmp_path / "gate.yml"
     playbook.write_text(
         yaml.safe_dump(
@@ -51,6 +51,8 @@ def _run_gate(tmp_path: Path, mount: str) -> subprocess.CompletedProcess:
         ),
         encoding="utf-8",
     )
+    # An extra variable outranks the registered result, so it stands in for the filesystem of root.
+    root_dev = -1 if mounted or not Path(mount).exists() else Path(mount).stat().st_dev
     return subprocess.run(
         [
             "ansible-playbook",
@@ -59,7 +61,12 @@ def _run_gate(tmp_path: Path, mount: str) -> subprocess.CompletedProcess:
             "-c",
             "local",
             "-e",
-            json.dumps({"nvidia_gpu_guest_model_cache_mount_path": mount}),
+            json.dumps(
+                {
+                    "nvidia_gpu_guest_model_cache_mount_path": mount,
+                    "nvidia_gpu_guest_root_stat": {"stat": {"dev": root_dev}},
+                }
+            ),
             str(playbook),
         ],
         cwd=REPO_ROOT,
@@ -85,7 +92,7 @@ def test_invalid_mount_fails_before_any_change(tmp_path: Path, path, message) ->
 def test_existing_mount_directory_passes_and_reaches_the_change(tmp_path: Path) -> None:
     cache = tmp_path / "cache"
     cache.mkdir()
-    result = _run_gate(tmp_path, str(cache))
+    result = _run_gate(tmp_path, str(cache), mounted=True)
     output = result.stdout + result.stderr
 
     assert result.returncode == 0, output
@@ -98,11 +105,22 @@ def test_read_only_mount_fails_before_any_change(tmp_path: Path) -> None:
     cache.mkdir()
     cache.chmod(0o555)
     try:
-        result = _run_gate(tmp_path, str(cache))
+        result = _run_gate(tmp_path, str(cache), mounted=True)
     finally:
         cache.chmod(0o755)
     output = result.stdout + result.stderr
 
     assert result.returncode != 0, output
     assert "this converge can write" in output, output
+    assert CHANGE_TASK not in output, output
+
+
+def test_declared_path_on_root_filesystem_fails_before_any_change(tmp_path: Path) -> None:
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    result = _run_gate(tmp_path, str(cache))
+    output = result.stdout + result.stderr
+
+    assert result.returncode != 0, output
+    assert "A path on the root filesystem" in output, output
     assert CHANGE_TASK not in output, output

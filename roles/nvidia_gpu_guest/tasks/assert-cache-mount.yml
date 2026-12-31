@@ -8,7 +8,8 @@
       - nvidia_gpu_guest_model_cache_mount_path | length > 0
     fail_msg: >-
       The writable local cache mount path must be declared by the target
-      inventory before any model-store path is created.
+      inventory field models_cache_mount_path before any model-store path is
+      created.
     quiet: true
 
 - name: Inspect the writable model cache mount
@@ -16,15 +17,23 @@
     path: "{{ nvidia_gpu_guest_model_cache_mount_path }}"
   register: nvidia_gpu_guest_cache_mount_stat
 
+# Mount facts leave out ZFS, so compare the filesystem numbers.
+- name: Read the filesystem of root
+  ansible.builtin.stat:
+    path: /
+  register: nvidia_gpu_guest_root_stat
+
 - name: Assert the writable model cache mount exists as a writable directory
   ansible.builtin.assert:
     that:
       - nvidia_gpu_guest_cache_mount_stat.stat.exists
       - nvidia_gpu_guest_cache_mount_stat.stat.isdir
       - nvidia_gpu_guest_cache_mount_stat.stat.writeable
+      - nvidia_gpu_guest_cache_mount_stat.stat.dev != nvidia_gpu_guest_root_stat.stat.dev
     fail_msg: >-
       The writable local cache at {{ nvidia_gpu_guest_model_cache_mount_path }}
-      must already exist as a directory this converge can write before any
-      model-store path is created. A read-only mount here leaves the engine with
-      no model to load.
+      must already exist as a directory this converge can write and be mounted
+      there on a filesystem separate from root before any model-store path is
+      created. A path on the root filesystem or a read-only mount leaves the
+      engine with no model to load.
     quiet: true

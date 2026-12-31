@@ -27,8 +27,8 @@ argument_specs:
         description: Path of the server binary the service starts.
       llama_cpp_data_dir:
         type: path
-        description: Directory holding the persistent data of the role.
-        default: /var/lib/llama-cpp
+        description: Directory holding persistent role data under the declared model cache mount.
+        default: "{{ (container_models_cache_mount_path | default('', true) | regex_replace('/+$', '')) }}/llama-cpp"
       llama_cpp_models_dir:
         type: path
         description: Directory of the read-only shared model storage the served models are loaded from.

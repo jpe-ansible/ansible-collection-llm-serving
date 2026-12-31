@@ -4,6 +4,20 @@
 # /dev/kfd + /dev/dri into this CT (GPU build only). We only need the service
 # user to be able to use them.
 
+- name: Require a declared cache mount containing the llama.cpp data directory
+  ansible.builtin.assert:
+    that:
+      - container_models_cache_mount_path | default('', true) | length > 0
+      - >-
+        llama_cpp_data_dir | string is match('^' ~ (container_models_cache_mount_path
+        | regex_replace('/+$', '') | regex_escape) ~ '/[^/].*$')
+      - "'/../' not in llama_cpp_data_dir"
+      - "not llama_cpp_data_dir.endswith('/..')"
+    fail_msg: >-
+      llama.cpp requires the guest record field models_cache_mount_path to
+      declare its cache mount, with llama_cpp_data_dir located under that mount.
+    quiet: true
+
 - name: Load shared llama.cpp release settings and require the artifact cache
   ansible.builtin.include_tasks: "{{ role_path | dirname }}/llamacpp_release/tasks/prepare.yml"
 
