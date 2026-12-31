@@ -1,60 +1,46 @@
 # ollama
 
-Deploys **Ollama** as the local LLM inference server on an AMD **ROCm** GPU,
-inside an LXC (CT 167 `hermes-infer`, RX 6800). Provisions no model — see
-"What it does" below.
+Deploys **Ollama** as a local LLM inference server with an AMD **ROCm** GPU in
+an LXC. The role does not provision models.
 
 ## Installation
 
-Ships with the `ansible-proxmox-apps` repo; no external install. The container is
-provisioned by `tofu-proxmox` and the GPU device nodes (`/dev/kfd`,
-`/dev/dri`) are passed in by `ansible-proxmox` (role `lxc_gpu_features`) — both
-must be in place first. This role is wired into `playbooks/site.yml` against the
-`ollama_group` (containers tagged `ollama` in the tofu inventory). Tools come
-from the repo's Nix dev shell (`direnv allow`).
-
-Ordering: `tofu-proxmox` (LXC shell) → `ansible-proxmox` (GPU passthrough) →
-**this role** (Ollama + ROCm).
+Apply the role after the LXC exists and its GPU device nodes are available. The
+role expects `/dev/kfd` and `/dev/dri` to be passed through by the host setup.
 
 ## What it does
 
 - Installs `curl`, `ca-certificates`, `zstd` (a minimal LXC template lacks them;
-  the install pipe + ROCm tarball overlay both require them).
-- Installs Ollama via the official script (creates the `ollama` user + systemd unit).
+  the installer and the ROCm archive need them).
+- Installs one version of Ollama with the script of that release (creates the `ollama`
+  user + systemd unit). An installed Ollama keeps its version.
+- Verifies the script and the ROCm archive against the checksum list of the release.
 - Overlays the **ROCm runtime** tarball (the installer ships CPU/NVIDIA libs only).
 - Adds `ollama` to whatever groups own the passed-in GPU device nodes (resolved at
   runtime via `stat`), so the service can open `/dev/kfd` + `/dev/dri` regardless of
   how the host GIDs map to container group names.
-- Writes a systemd env drop-in (`OLLAMA_HOST`, `OLLAMA_MODELS`,
-  `HSA_OVERRIDE_GFX_VERSION=10.3.0` for gfx1030, flash-attention, keep-alive).
-- Restart-on-failure is applied by the shared `systemd_restart_policy` role via
-  `group_vars/ollama_group.yml`.
-- Does NOT stage or register a model. `hermes4` (Hermes 4 14B, staged from a
-  local GGUF) was removed 2026-09-11: it was never a registered
-  `llm-models.d/` client_model_id, and nothing in the fabric routes a request
-  to this guest's Ollama API. Adding a model back means registering it in
-  `llm-models.d/` and wiring a router tier to this guest — see
-  `roles/ollama/defaults/main.yml`.
+- Writes a systemd environment drop-in with the Ollama bind address, model
+  directory, AMD GPU architecture override, flash-attention, and keep-alive settings.
+- Restart-on-failure is applied by the shared systemd restart policy.
+- Does not stage or register a model. Model provisioning and request routing are
+  supplied by the caller.
 
-## Key variables (`defaults/main.yml`)
+## Key variables
 
 | Var | Default | Purpose |
 | --- | --- | --- |
+| `ollama_version` | pinned release | Version of a first install |
 | `ollama_api_port` | `tofu_data.constants.service_ports.ollama_api` | API port (no hardcode) |
-| `ollama_models_dir` | `/var/lib/ollama` | Model store (120 GB local-zfs vol) |
-| `ollama_hsa_override_gfx_version` | `10.3.0` | RX 6800 / Navi 21 / gfx1030 |
+| `ollama_models_dir` | `/var/lib/ollama` | Model store directory |
+| `ollama_hsa_override_gfx_version` | `10.3.0` | AMD GPU architecture override |
 
 ## Usage
 
-```bash
-# Deploy (after terraform + ansible-proxmox GPU passthrough)
-env -u DOPPLER_PROJECT -u DOPPLER_CONFIG -u DOPPLER_ENVIRONMENT doppler run -- \
-  ./scripts/run-ansible.sh playbooks/site.yml --limit hermes-infer --tags ollama,ai
-```
+Select the target through the caller's inventory and apply the role after GPU
+device passthrough is ready.
 
 ## Verify
 
-```bash
-pct exec 167 -- rocminfo | grep -i gfx                   # GPU visible to ROCm
-curl http://ollama.<PROXMOX_SUBDOMAIN>:11434/v1/models   # OpenAI-compatible endpoint (empty model list)
-```
+Confirm that ROCm can see the GPU from inside the LXC, then query Ollama's
+OpenAI-compatible `/v1/models` endpoint. The response is empty until a model is
+provisioned and routed to Ollama.

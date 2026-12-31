@@ -63,9 +63,8 @@ ExecStart={{ nvidia_gpu_guest_venv }}/bin/vllm serve {{ vllm_serving_profile_mod
 {% if vllm_serving_profile.generation_config is defined %}
   --generation-config {{ vllm_serving_profile.generation_config }} \
 {% endif %}
-{% if vllm_serving_profile.sampling_params is defined %}
-  --override-generation-config '{{ vllm_serving_profile.sampling_params | to_json }}' \
-{% endif %}
+{# One answer ends here, also for a caller that sets no limit or has gone away. #}
+  --override-generation-config '{{ {'max_new_tokens': 32768} | combine(vllm_serving_profile.sampling_params | default({})) | to_json }}' \
 {% if vllm_serving_profile.engram_config is defined %}
   --engram-config '{{ vllm_serving_profile.engram_config | to_json }}' \
 {% endif %}

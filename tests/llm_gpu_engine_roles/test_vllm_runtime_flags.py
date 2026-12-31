@@ -12,6 +12,7 @@ def test_qwen36_vllm_profile_renders_capacity_arguments():
     assert "--scheduling-policy priority" in exec_start
     assert "--max-model-len 32768" in exec_start
     assert "--max-num-seqs 4" in exec_start
+    assert '--override-generation-config \'{"max_new_tokens": 32768}\'' in exec_start
     assert "--gpu-memory-utilization 0.85" in exec_start
     assert "--kv-cache-dtype auto" in exec_start
     assert "--quantization" not in exec_start

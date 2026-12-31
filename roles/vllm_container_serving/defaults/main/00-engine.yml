@@ -35,13 +35,13 @@ vllm_container_serving_model_cache_path: "{{ vllm_container_serving_model_cache_
 vllm_container_serving_model_subdirectory: >-
   {{ nvidia_gpu_guest_registry_by_profile[vllm_container_serving_active_profile].upstream_model_id }}
 
-# NVIDIA container toolkit apt repository and CDI specification.
-vllm_container_serving_apt_keyrings_dir: /etc/apt/keyrings
-vllm_container_serving_toolkit_repo_name: nvidia-container-toolkit
-vllm_container_serving_toolkit_repo_uri: https://nvidia.github.io/libnvidia-container/stable/deb/amd64
-vllm_container_serving_toolkit_repo_key_url: https://nvidia.github.io/libnvidia-container/gpgkey
-vllm_container_serving_toolkit_keyring_path: >-
-  {{ vllm_container_serving_apt_keyrings_dir }}/nvidia-container-toolkit.asc
+# NVIDIA's CUDA apt repository carries the container toolkit. Name and address match nvidia_gpu_guest's
+# nvidia-cuda source, so both roles write the same source file.
+vllm_container_serving_toolkit_repo_name: nvidia-cuda
+vllm_container_serving_toolkit_repo_uri: >-
+  https://developer.download.nvidia.com/compute/cuda/repos/debian{{
+  ansible_facts.distribution_major_version }}/x86_64/
+vllm_container_serving_toolkit_repo_key_url: "{{ vllm_container_serving_toolkit_repo_uri | trim }}8793F200.pub"
 vllm_container_serving_cdi_spec_path: /etc/cdi/nvidia.yaml
 
 # Readiness probe: 240 x 5 s allows up to 20 minutes for cold model load and

@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.7.5](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.4...v0.7.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ollama:** install one verified release ([#67](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/67)) ([719faf4](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/719faf48f4979c2d189b06243dcd24dca9e6c762))
+
+## [0.7.4](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.3...v0.7.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **strata_serving:** validate the generated configuration only when the run writes it ([#65](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/65)) ([0a5550e](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/0a5550ea11c15fa8b44a66a6c9de9bcb09347f50))
+
+## [0.7.3](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.2...v0.7.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **galaxy:** ship only the files of the collection ([#62](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/62)) ([b9beac7](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/b9beac73ee74340fac1ad98546a43fe9ea677d29))
+
+## [0.7.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.1...v0.7.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **vllm_container_serving:** serve 20 requests at once with the Qwen4 profile ([#59](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/59)) ([647189e](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/647189ec51beef6ab24c6f0470af2b694b3d8893))
+
+## [0.7.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.0...v0.7.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **vllm_container_serving:** take the container toolkit from the CUDA source ([#57](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/57)) ([cbeace0](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/cbeace0b9715e51b6bdc58ca84b986f6833dd300))
+
+## [0.7.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.6.2...v0.7.0) (2026-12-28)
+
+
+### Features
+
+* bound one answer at every vLLM server ([#55](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/55)) ([20033b6](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/20033b68198a03a865934c451acb864f22daab8c))
+
 ## [0.6.2](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.6.1...v0.6.2) (2026-12-27)
 
 

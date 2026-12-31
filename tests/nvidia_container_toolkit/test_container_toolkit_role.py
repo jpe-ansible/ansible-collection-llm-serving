@@ -55,6 +55,10 @@ def test_package_and_repository_are_pinned_to_nvidia_apt():
     guest_key = render(guest["nvidia_gpu_guest_nvidia_repo_key_url"], nvidia_gpu_guest_nvidia_repo_uri=uri)
     assert key == guest_key == uri + "8793F200.pub"
     assert defaults["nvidia_container_toolkit_repo_name"] == "nvidia-cuda"
+    serving = _load(ROOT / "roles/vllm_container_serving" / "defaults/main/00-engine.yml")
+    assert render(serving["vllm_container_serving_toolkit_repo_uri"]) == uri
+    assert render(serving["vllm_container_serving_toolkit_repo_key_url"], vllm_container_serving_toolkit_repo_uri=uri) == key
+    assert serving["vllm_container_serving_toolkit_repo_name"] == "nvidia-cuda"
 
 
 def test_install_task_uses_the_pinned_version_variable():

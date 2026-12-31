@@ -7,30 +7,13 @@
     cache_valid_time: 3600
   environment: "{{ llamacpp_release_proxy_environment }}"
 
-- name: Ensure the apt keyrings directory exists
-  ansible.builtin.file:
-    path: "{{ vllm_container_serving_apt_keyrings_dir }}"
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-
-- name: Download the NVIDIA container toolkit signing key
-  ansible.builtin.get_url:
-    url: "{{ vllm_container_serving_toolkit_repo_key_url }}"
-    dest: "{{ vllm_container_serving_toolkit_keyring_path }}"
-    owner: root
-    group: root
-    mode: "0644"
-  environment: "{{ llamacpp_release_proxy_environment }}"
-
 - name: Add the NVIDIA container toolkit apt repository
   ansible.builtin.deb822_repository:
     name: "{{ vllm_container_serving_toolkit_repo_name }}"
     types: deb
-    uris: "{{ vllm_container_serving_toolkit_repo_uri }}"
+    uris: "{{ vllm_container_serving_toolkit_repo_uri | trim }}"
     suites: /
-    signed_by: "{{ vllm_container_serving_toolkit_keyring_path }}"
+    signed_by: "{{ vllm_container_serving_toolkit_repo_key_url }}"
     enabled: true
     state: present
   register: vllm_container_serving_toolkit_repo

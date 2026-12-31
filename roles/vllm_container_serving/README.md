@@ -6,8 +6,8 @@ pinned by digest) as a Podman Quadlet systemd unit on a GPU guest.
 ## What it does
 
 - Installs `podman` from the distribution repository.
-- Configures the NVIDIA container toolkit apt repository with a keyring file and
-  installs `nvidia-container-toolkit`.
+- Adds NVIDIA's CUDA apt repository, the same `nvidia-cuda` source that `nvidia_gpu_guest` writes, and
+  installs `nvidia-container-toolkit` from it.
 - Generates `/etc/cdi/nvidia.yaml` via `nvidia-ctk cdi generate` on first run and
   via handler when the toolkit package updates.
 - Asserts the local model directory exists and contains `config.json` (never

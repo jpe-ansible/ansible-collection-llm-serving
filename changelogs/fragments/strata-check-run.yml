@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - strata_serving - validate the generated configuration only in a run that writes it.

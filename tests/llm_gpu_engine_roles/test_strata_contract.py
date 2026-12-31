@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -52,6 +54,67 @@ def test_systemd_serves_the_generated_openai_compatible_runner_without_secrets()
     assert "Environment=STRATA_REQUEST_LINES={{ strata_serving_request_lines }}" in unit
     assert "EnvironmentFile" not in unit
     assert "api_key" not in unit.lower()
+
+
+def test_check_mode_skips_validation_of_uncreated_generated_config(tmp_path: Path):
+    tasks = _load(ROLE_ROOT / "tasks/main.yml")
+    final_config_tasks = [
+        task
+        for task in tasks
+        if task.get("name")
+        in {
+            "Read the prepared Strata configuration",
+            "Parse and validate the prepared Strata configuration",
+            "Require the selected batch slots, context, and MTP flag in Strata config",
+        }
+    ]
+    assert len(final_config_tasks) == 3
+    playbook = tmp_path / "check-mode.yml"
+    playbook.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "name": "Check prepared Strata configuration",
+                    "hosts": "localhost",
+                    "gather_facts": False,
+                    "vars": {
+                        "strata_serving_config_file": str(tmp_path / "not-created.json")
+                    },
+                    "tasks": final_config_tasks,
+                }
+            ],
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    ansible_home = tmp_path / "ansible-home"
+    ansible_temp = tmp_path / "ansible-local"
+    ansible_home.mkdir()
+    ansible_temp.mkdir()
+    environment = os.environ.copy()
+    environment["ANSIBLE_HOME"] = str(ansible_home)
+    environment["ANSIBLE_LOCAL_TEMP"] = str(ansible_temp)
+
+    result = subprocess.run(
+        [
+            "ansible-playbook",
+            "--check",
+            "-i",
+            "localhost,",
+            "-c",
+            "local",
+            str(playbook),
+        ],
+        cwd=REPO_ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    output = result.stdout + result.stderr
+
+    assert result.returncode == 0, output
 
 
 def _walk(tasks):

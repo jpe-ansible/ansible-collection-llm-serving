@@ -3,8 +3,8 @@
 # Prereqs (upstream): ansible-proxmox lxc_gpu_features has bound /dev/kfd +
 # /dev/dri into this CT. We only need the ollama user to be able to use them.
 
-# A minimal LXC template ships without curl/zstd; the install.sh pipe and the
-# ROCm tarball overlay (curl | tar --use-compress-program=unzstd) both need them.
+# A minimal LXC template ships without curl/zstd; the installer and the
+# unpacking of the ROCm archive need them.
 - name: Install Ollama install/overlay prerequisites
   ansible.builtin.apt:
     name:
@@ -15,21 +15,55 @@
     update_cache: true
     cache_valid_time: 3600
 
+- name: Look for an installed Ollama and ROCm runtime
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /usr/local/bin/ollama
+    - /usr/lib/ollama/rocm
+  register: ollama_installed
+
+- name: Download the Ollama installer
+  ansible.builtin.get_url:
+    url: "{{ ollama_install_url }}"
+    dest: /usr/local/src/ollama-install.sh
+    checksum: "sha256:{{ ollama_install_url | dirname }}/sha256sum.txt"
+    mode: "0700"
+  when: not ollama_installed.results[0].stat.exists
+
 - name: Install Ollama (creates the ollama user + systemd unit)
-  ansible.builtin.shell:
-    cmd: "set -o pipefail && curl -fsSL {{ ollama_install_url }} | sh"
+  ansible.builtin.command:
+    cmd: sh /usr/local/src/ollama-install.sh
     creates: /usr/local/bin/ollama
-  args:
-    executable: /bin/bash
+  environment:
+    OLLAMA_VERSION: "{{ ollama_version }}"
 
 # The installer ships CPU/NVIDIA libs; overlay the ROCm runtime for the RX 6800.
+- name: Download the ROCm runtime overlay (AMD GPU)
+  ansible.builtin.get_url:
+    url: "{{ ollama_rocm_tarball_url }}"
+    dest: /usr/local/src/ollama-rocm.tar.zst
+    checksum: "sha256:{{ ollama_rocm_tarball_url | dirname }}/sha256sum.txt"
+    mode: "0600"
+  when: not ollama_installed.results[1].stat.exists
+
 - name: Install the ROCm runtime overlay (AMD GPU)
-  ansible.builtin.shell:
-    cmd: "set -o pipefail && curl -fsSL {{ ollama_rocm_tarball_url }} | tar -x --use-compress-program=unzstd -C /usr"
-    creates: /usr/lib/ollama/rocm
-  args:
-    executable: /bin/bash
+  ansible.builtin.unarchive:
+    src: /usr/local/src/ollama-rocm.tar.zst
+    dest: /usr
+    remote_src: true
+  when:
+    - not ollama_installed.results[1].stat.exists
+    - not ansible_check_mode
   notify: Restart ollama
+
+- name: Remove the downloaded files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /usr/local/src/ollama-install.sh
+    - /usr/local/src/ollama-rocm.tar.zst
 
 # ansible-proxmox (lxc_gpu_features) binds the device nodes in with the HOST's
 # group GIDs (e.g. render=104, video=44). Those rarely match the container's own
