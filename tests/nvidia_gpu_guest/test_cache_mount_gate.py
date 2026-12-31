@@ -51,9 +51,8 @@ def _run_gate(tmp_path: Path, mount: str, *, mounted: bool = False) -> subproces
         ),
         encoding="utf-8",
     )
-    mounts = [{"mount": "/", "device": "/dev/root"}]
-    if mounted:
-        mounts.append({"mount": mount.rstrip("/"), "device": "/dev/cache"})
+    # An extra variable outranks the registered result, so it stands in for the filesystem of root.
+    root_dev = -1 if mounted or not Path(mount).exists() else Path(mount).stat().st_dev
     return subprocess.run(
         [
             "ansible-playbook",
@@ -65,7 +64,7 @@ def _run_gate(tmp_path: Path, mount: str, *, mounted: bool = False) -> subproces
             json.dumps(
                 {
                     "nvidia_gpu_guest_model_cache_mount_path": mount,
-                    "ansible_facts": {"mounts": mounts},
+                    "nvidia_gpu_guest_root_stat": {"stat": {"dev": root_dev}},
                 }
             ),
             str(playbook),

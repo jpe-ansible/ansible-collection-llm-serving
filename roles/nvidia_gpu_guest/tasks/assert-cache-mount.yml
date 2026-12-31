@@ -17,27 +17,19 @@
     path: "{{ nvidia_gpu_guest_model_cache_mount_path }}"
   register: nvidia_gpu_guest_cache_mount_stat
 
+# Mount facts leave out ZFS, so compare the filesystem numbers.
+- name: Read the filesystem of root
+  ansible.builtin.stat:
+    path: /
+  register: nvidia_gpu_guest_root_stat
+
 - name: Assert the writable model cache mount exists as a writable directory
   ansible.builtin.assert:
     that:
       - nvidia_gpu_guest_cache_mount_stat.stat.exists
       - nvidia_gpu_guest_cache_mount_stat.stat.isdir
       - nvidia_gpu_guest_cache_mount_stat.stat.writeable
-      - >-
-        ansible_facts.mounts | default([])
-        | selectattr('mount', 'equalto', nvidia_gpu_guest_model_cache_mount_path | regex_replace('/+$', ''))
-        | list | length == 1
-      - >-
-        ansible_facts.mounts | default([])
-        | selectattr('mount', 'equalto', '/') | list | length == 1
-      - >-
-        (ansible_facts.mounts | default([])
-         | selectattr('mount', 'equalto', nvidia_gpu_guest_model_cache_mount_path | regex_replace('/+$', ''))
-         | map(attribute='device') | list | first | default(''))
-        !=
-        (ansible_facts.mounts | default([])
-         | selectattr('mount', 'equalto', '/')
-         | map(attribute='device') | list | first | default(''))
+      - nvidia_gpu_guest_cache_mount_stat.stat.dev != nvidia_gpu_guest_root_stat.stat.dev
     fail_msg: >-
       The writable local cache at {{ nvidia_gpu_guest_model_cache_mount_path }}
       must already exist as a directory this converge can write and be mounted
