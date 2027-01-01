@@ -20,6 +20,12 @@
       - item.value.served_model_names | default([]) | length > 0
       - item.value.max_model_len | int > 0
       - item.value.max_num_seqs | int > 0
+      - >-
+        item.value.max_model_len | int <= (nvidia_gpu_guest_registry_by_profile[item.key] | default({}))
+        .context_window_tokens | default(item.value.max_model_len) | int
+      - >-
+        item.value.kv_cache_tokens is not defined or item.value.max_num_seqs | int
+        <= item.value.kv_cache_tokens | jpe_ansible.llm_serving.llm_parallel_width(item.value.max_model_len)
       - item.value.port | int > 0
       - item.value.gpu_memory_utilization | float > 0
       - item.value.gpu_memory_utilization | float <= 1
