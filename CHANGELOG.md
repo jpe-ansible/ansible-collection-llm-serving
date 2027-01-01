@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.6...v0.8.0) (2027-01-01)
+
+
+### Features
+
+* **vllm_container_serving:** derive the parallel width from the cache capacity ([8bac377](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/8bac37775fb2780f6412d25ff5e79e3a26d224f6))
+
 ## [0.7.6](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.5...v0.7.6) (2026-12-31)
 
 
