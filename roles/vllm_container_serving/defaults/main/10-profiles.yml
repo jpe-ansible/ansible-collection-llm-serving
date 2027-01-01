@@ -23,8 +23,6 @@ vllm_container_serving_profiles_core:
     max_model_len: 524288
     # Cache capacity in tokens, as the server reports it at start.
     kv_cache_tokens: 7014279
-    # A lookup from outside the role sees no other field of this file, so the formula gets both inputs here.
-    max_num_seqs: "{{ 7014279 | jpe_ansible.llm_serving.llm_parallel_width(524288) }}"
     max_num_batched_tokens: 8192
     gpu_memory_utilization: 0.95
     scheduling_policy: priority

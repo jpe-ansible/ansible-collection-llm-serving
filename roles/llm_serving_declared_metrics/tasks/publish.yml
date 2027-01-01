@@ -38,7 +38,7 @@
       {% set engine = profile.engine | default(llm_serving_declared_metrics_engine) %}
       {% set labels = '{accelerator="%s",profile="%s",engine="%s"}' | format(
            llm_gpu_accelerator, profile_name, engine) %}
-      {% set slots = profile.max_num_seqs | int %}
+      {% set slots = profile | jpe_ansible.llm_serving.llm_parallel_width %}
       {% set context_tokens = profile.max_model_len | int %}
       llm_serving_declared_slots{{ labels }} {{ slots }}
       llm_serving_declared_context_tokens_per_slot{{ labels }} {{ context_tokens }}

@@ -85,20 +85,22 @@ def test_qwen4_vllm_container_profile_declares_expected_serving_figures() -> Non
     (7014279, 1048576, 0.5, 20, 13),
     (7014279, 524288, 0.5, 64, 26),
 ])
-def test_the_width_is_the_largest_the_order_check_admits(cache, context, fraction, ceiling, width) -> None:
+def test_the_width_is_the_largest_the_cache_and_the_ceiling_allow(cache, context, fraction, ceiling, width) -> None:
     env = jinja2.Environment()
     env.filters[WIDTH_FILTER] = parallel_width
-    variables = {"llm_session_compaction_fraction": fraction, "llm_parallel_width_ceiling": ceiling}
-    assert env.compile_expression(f"cache | {WIDTH_FILTER}(context)")(cache=cache, context=context, **variables) == width
-
     tasks = _load_yaml(ROLE_ROOT / "tasks/validate-profiles.yml")
     check = env.compile_expression(next(c for c in tasks[1]["ansible.builtin.assert"]["that"] if WIDTH_FILTER in c))
+    profile = {"kv_cache_tokens": cache, "max_model_len": context}
 
-    def admits(max_num_seqs: int) -> bool:
-        profile = {"kv_cache_tokens": cache, "max_model_len": context, "max_num_seqs": max_num_seqs}
-        return check(item={"value": profile}, **variables)
+    def width_of(**written) -> int:
+        item = {"value": {**profile, **written}}
+        assert check(item=item, llm_session_compaction_fraction=fraction, llm_parallel_width_ceiling=ceiling)
+        return env.compile_expression(f"item.value | {WIDTH_FILTER}")(
+            item=item, llm_session_compaction_fraction=fraction, llm_parallel_width_ceiling=ceiling)
 
-    assert admits(width) and not admits(width + 1)
+    assert width_of() == width_of(max_num_seqs=width) == width
+    with pytest.raises(ValueError):
+        width_of(max_num_seqs=width + 1)
 
 
 def test_quadlet_template_renders_expected_qwen4_unit() -> None:
