@@ -2,7 +2,7 @@
 collections:
   - name: https://github.com/ansible-collections/community.hashi_vault.git
     type: git
-    version: "7.1.0"
+    version: 1b1698a6e065d88663c8cd460bdb1998aca00aeb # 7.1.0
   - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
     type: git
     version: v5
