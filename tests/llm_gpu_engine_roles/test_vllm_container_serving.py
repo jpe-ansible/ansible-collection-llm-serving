@@ -8,10 +8,13 @@ from pathlib import Path
 from socket import INADDR_ANY
 
 import jinja2
+import pytest
 import yaml
+from ansible_collections.jpe_ansible.llm_serving.plugins.filter.parallel_width import parallel_width
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ROLE_ROOT = REPO_ROOT / "roles/vllm_container_serving"
+WIDTH_FILTER = "jpe_ansible.llm_serving.llm_parallel_width"
 REGISTRY_PROFILE = {"upstream_model_id": "example/model", "served_model_ids": ["example/client", "example/model"]}
 
 
@@ -25,6 +28,7 @@ def _render_default_profile(port: int = 8000) -> str:
     families_defaults = _load_yaml(ROLE_ROOT / "defaults/main/11-profile-families.yml")
 
     env = jinja2.Environment(keep_trailing_newline=True, trim_blocks=True)
+    env.filters[WIDTH_FILTER] = parallel_width
     env.filters["to_json"] = json.dumps
     env.filters["combine"] = lambda value, updates: {**value, **updates}
 
@@ -73,8 +77,30 @@ def test_qwen4_vllm_container_profile_declares_expected_serving_figures() -> Non
 
     assert qwen4["enabled"] is True
     assert qwen4["engine"] == "vllm_container"
-    assert qwen4["max_num_seqs"] == 20
     assert qwen4["max_model_len"] == 524288
+
+
+@pytest.mark.parametrize("cache, context, fraction, ceiling, width", [
+    (7014279, 524288, 0.5, 20, 20),
+    (7014279, 1048576, 0.5, 20, 13),
+    (7014279, 524288, 0.5, 64, 26),
+])
+def test_the_width_is_the_largest_the_cache_and_the_ceiling_allow(cache, context, fraction, ceiling, width) -> None:
+    env = jinja2.Environment()
+    env.filters[WIDTH_FILTER] = parallel_width
+    tasks = _load_yaml(ROLE_ROOT / "tasks/validate-profiles.yml")
+    check = env.compile_expression(next(c for c in tasks[1]["ansible.builtin.assert"]["that"] if WIDTH_FILTER in c))
+    profile = {"kv_cache_tokens": cache, "max_model_len": context}
+
+    def width_of(**written) -> int:
+        item = {"value": {**profile, **written}}
+        assert check(item=item, llm_session_compaction_fraction=fraction, llm_parallel_width_ceiling=ceiling)
+        return env.compile_expression(f"item.value | {WIDTH_FILTER}")(
+            item=item, llm_session_compaction_fraction=fraction, llm_parallel_width_ceiling=ceiling)
+
+    assert width_of() == width_of(max_num_seqs=width) == width
+    with pytest.raises(ValueError):
+        width_of(max_num_seqs=width + 1)
 
 
 def test_quadlet_template_renders_expected_qwen4_unit() -> None:

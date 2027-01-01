@@ -13,6 +13,7 @@ import jinja2
 import jinja2.nativetypes
 import pytest
 import yaml
+from ansible_collections.jpe_ansible.llm_serving.plugins.filter.parallel_width import parallel_width
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ROLES = REPO_ROOT / "roles"
@@ -56,6 +57,7 @@ def _text(template: str, context: dict) -> str:
         lstrip_blocks=True,
         trim_blocks=True,
     )
+    env.filters["jpe_ansible.llm_serving.llm_parallel_width"] = parallel_width
     return env.from_string(template).render(**context)
 
 
