@@ -10,7 +10,12 @@ from socket import INADDR_ANY
 import jinja2
 import pytest
 import yaml
-from ansible_collections.jpe_ansible.llm_serving.plugins.filter.parallel_width import parallel_width
+from ansible_collections.jpe_ansible.llm_serving.plugins.filter.compaction_tokens import (
+    compaction_tokens,
+)
+from ansible_collections.jpe_ansible.llm_serving.plugins.filter.parallel_width import (
+    parallel_width,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ROLE_ROOT = REPO_ROOT / "roles/vllm_container_serving"
@@ -101,6 +106,11 @@ def test_the_width_is_the_largest_the_cache_and_the_ceiling_allow(cache, context
     assert width_of() == width_of(max_num_seqs=width) == width
     with pytest.raises(ValueError):
         width_of(max_num_seqs=width + 1)
+
+
+@pytest.mark.parametrize("play, tokens", [({}, 258048), ({"llm_session_compaction_fraction": 0.25}, 129024)])
+def test_a_session_is_compacted_at_the_share_of_the_play(play, tokens) -> None:
+    assert compaction_tokens(play, 516096.0) == tokens
 
 
 def test_quadlet_template_renders_expected_qwen4_unit() -> None:
