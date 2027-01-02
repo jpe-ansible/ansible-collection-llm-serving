@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.8.1...v0.9.0) (2027-01-02)
+
+
+### Features
+
+* **filter:** return the tokens at which a session is compacted ([#79](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/79)) ([628e481](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/628e481fd7b8292e3b065b93037008e275174fc2))
+
 ## [0.8.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.8.0...v0.8.1) (2027-01-02)
 
 
