@@ -63,7 +63,7 @@ llm_gpu_serving_cache_sync_tolerated_compute_apps: []
 llm_gpu_serving_co_resident_api_port: "{{ llm_gpu_serving_api_port | int + 1 }}"
 
 # renovate: datasource=pypi depName=vllm
-llm_gpu_serving_vllm_version: "0.35.0"
+llm_gpu_serving_vllm_version: "0.36.0"
 llm_gpu_serving_vllm_prefix_caching_enabled: true
 
 # renovate: datasource=pypi depName=b12x

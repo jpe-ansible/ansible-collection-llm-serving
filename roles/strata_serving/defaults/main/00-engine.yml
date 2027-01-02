@@ -1,6 +1,6 @@
 ---
-# renovate: datasource=github-releases depName=Niko1221/Strata currentValue=v0.2.42 extractVersion=^(?<version>.*)$
-strata_serving_version: 64056e7d70b1a39ab2a69bb5bb33896e881a7bfd
+# renovate: datasource=github-releases depName=Niko1221/Strata currentValue=v0.2.44 extractVersion=^(?<version>.*)$
+strata_serving_version: 464a7bde8c67caf98a65a971fa8bc9856720941c
 strata_serving_repo: https://github.com/Niko1221/Strata.git
 strata_serving_artifact_id: flash-next-iq3-s
 strata_serving_trusted_repo: "{{ nvidia_gpu_guest_artifacts_by_id[strata_serving_artifact_id].hf_repo }}"
