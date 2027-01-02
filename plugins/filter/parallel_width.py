@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from ansible_collections.jpe_ansible.llm_serving.plugins.filter.compaction_tokens import (
+    compaction_tokens,
+)
 from jinja2 import pass_context
 
 DOCUMENTATION = r"""
@@ -42,9 +45,8 @@ def parallel_width(context: Any, profile: dict[str, Any]) -> int:
     if "kv_cache_tokens" not in profile:
         return int(profile["max_num_seqs"])
     written = profile.get("max_num_seqs")
-    fraction = float(context.get("llm_session_compaction_fraction", 0.5))
     ceiling = int(context.get("llm_parallel_width_ceiling", 20))
-    width = min(ceiling, int(int(profile["kv_cache_tokens"]) // (int(profile["max_model_len"]) * fraction)))
+    width = min(ceiling, int(profile["kv_cache_tokens"]) // compaction_tokens(context, int(profile["max_model_len"])))
     if written is None:
         return width
     if int(written) > width:
