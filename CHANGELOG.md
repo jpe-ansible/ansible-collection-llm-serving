@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.8.0...v0.8.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **vllm_container_serving:** calculate the width of the Qwen4 profile ([#76](https://github.com/jpe-ansible/ansible-collection-llm-serving/issues/76)) ([867c3fd](https://github.com/jpe-ansible/ansible-collection-llm-serving/commit/867c3fd1fbbdc7514e46b16afa8a896f1f7edd8d))
+
 ## [0.8.0](https://github.com/jpe-ansible/ansible-collection-llm-serving/compare/v0.7.6...v0.8.0) (2027-01-01)
 
 
